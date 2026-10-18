@@ -1,14 +1,9 @@
-﻿<Window x:Class="SerialLink.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sui="clr-namespace:SUI;assembly=SUI"
- Title="Serial Link · SUI 可用性验证" Width="1600" Height="900" MinWidth="1150" MinHeight="700" Background="{StaticResource SUI.Brush.Background}" Foreground="{StaticResource SUI.Brush.Text}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" WindowStartupLocation="CenterScreen">
+﻿<Window x:Class="SerialLink.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Serial Link 串口工具" Width="1600" Height="900" MinWidth="1150" MinHeight="700" Background="{StaticResource SUI.Brush.Background}" Foreground="{StaticResource SUI.Brush.Text}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" WindowStartupLocation="CenterScreen">
  <Window.InputBindings><KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendCommand}"/><KeyBinding Key="F" Modifiers="Control" Command="{Binding FocusSearchCommand}"/></Window.InputBindings>
- <Grid Margin="16,0,16,0"><Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition Height="*"/><RowDefinition Height="30"/></Grid.RowDefinitions>
-  <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-   <StackPanel VerticalAlignment="Center"><TextBlock Text="SERIAL LINK" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="串口调试 / 真实设备收发 · UTF-8 / HEX" Foreground="{StaticResource SUI.Brush.TextSecondary}"/></StackPanel>
-   <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock x:Name="SuiVersionLabel" Text="NuGet / .NET 10" VerticalAlignment="Center" Margin="0,0,16,0"/><Button Content="主题覆盖实验" Command="{Binding ThemeProbeCommand}" ToolTip="验证应用层颜色令牌能否覆盖包内静态资源"/></StackPanel>
-  </Grid>
-  <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="300" MinWidth="300"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*" MinWidth="440"/><ColumnDefinition Width="12"/><ColumnDefinition Width="330" MinWidth="330"/></Grid.ColumnDefinitions>
+ <Grid Margin="16,12,16,0"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="300" MinWidth="300"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*" MinWidth="440"/><ColumnDefinition Width="12"/><ColumnDefinition Width="330" MinWidth="330"/></Grid.ColumnDefinitions>
    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
-    <sui:SUICard Title="串口工作台" Description="真实串口通信 + SUI 控件" IconText="S" Margin="0,0,0,12"/>
     <Border Style="{StaticResource Panel}"><StackPanel><TextBlock Text="串口配置" Style="{StaticResource Heading}"/>
      <StackPanel IsEnabled="{Binding CanConfigure}"><TextBlock Text="串口端口" Style="{StaticResource Label}"/>
       <DockPanel><Button DockPanel.Dock="Right" Content="刷新" Command="{Binding RefreshCommand}" Margin="8,0,0,0"/><ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding Port}" AutomationProperties.Name="串口端口"/></DockPanel>
@@ -19,11 +14,9 @@
      </StackPanel>
      <Button Content="{Binding ConnectionAction}" Command="{Binding ConnectCommand}" Style="{StaticResource SUI.Button.Primary}" Margin="0,12,0,0"/>
     </StackPanel></Border>
-    <Border Style="{StaticResource Panel}" Margin="0,12,0,0"><StackPanel><TextBlock Text="接收与验收场景" Style="{StaticResource Heading}"/>
-     <UniformGrid Columns="2" Rows="2"><CheckBox Content="HEX 显示" IsChecked="{Binding HexDisplay}" Margin="0,0,0,10"/><CheckBox Content="显示时间戳" IsChecked="{Binding ShowTimestamp}" Margin="0,0,0,10"/><CheckBox Content="自动换行" IsChecked="{Binding Wrap}"/><CheckBox Content="实时接收" ToolTip="关闭后停止读取驱动缓存；暂停显示请使用监视器中的暂停按钮" IsChecked="{Binding Streaming}" Style="{StaticResource SUI.Switch}"/></UniformGrid>
-     <TextBlock Text="测试数据场景（不来自设备）" Style="{StaticResource Label}"/><ComboBox ItemsSource="{Binding Scenarios}" SelectedItem="{Binding Scenario}" AutomationProperties.Name="验收场景"/>
-     <UniformGrid Columns="2" Margin="0,10,0,0"><Button Content="加载场景" Command="{Binding LoadScenarioCommand}" Margin="0,0,8,0"/><Button Content="测试断开连接" Command="{Binding FaultCommand}"/></UniformGrid>
-     <TextBlock Text="仅保留最近 10,000 帧；清屏与计数分离。测试场景仅可在断开时加载。" TextWrapping="Wrap" Style="{StaticResource Label}"/>
+    <Border Style="{StaticResource Panel}" Margin="0,12,0,0"><StackPanel><TextBlock Text="接收设置" Style="{StaticResource Heading}"/>
+     <UniformGrid Columns="2" Rows="2"><CheckBox Content="HEX 显示" IsChecked="{Binding HexDisplay}" Margin="0,0,0,10"/><CheckBox Content="显示时间戳" IsChecked="{Binding ShowTimestamp}" Margin="0,0,0,10"/><CheckBox Content="自动换行" IsChecked="{Binding Wrap}"/><CheckBox Content="实时接收" ToolTip="关闭后停止读取驱动缓存；暂停显示请使用监视器中的暂停按钮" IsChecked="{Binding Streaming}"/></UniformGrid>
+     <TextBlock Text="仅保留最近 10,000 帧；清屏不清零累计计数。" TextWrapping="Wrap" Style="{StaticResource Label}"/>
     </StackPanel></Border>
    </StackPanel></ScrollViewer>
    <GridSplitter Grid.Column="1" Width="12" HorizontalAlignment="Stretch" Style="{StaticResource CustomGridSplitterStyle}"/>
@@ -39,7 +32,7 @@
        <TextBlock Grid.Column="2" FontFamily="Consolas" MaxWidth="900"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{Binding Hex}"/><Setter Property="TextWrapping" Value="Wrap"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.HexDisplay, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="Text" Value="{Binding Text}"/></DataTrigger><DataTrigger Binding="{Binding DataContext.Wrap, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="TextWrapping" Value="NoWrap"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
       </Grid></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
-     <TextBlock Grid.Row="2" Text="没有匹配帧 · 可加载场景或调整搜索条件" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Setter Property="Foreground" Value="{StaticResource SUI.Brush.TextSecondary}"/><Style.Triggers><DataTrigger Binding="{Binding Items.Count, ElementName=TrafficList}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+     <TextBlock Grid.Row="2" Text="暂无数据 · 请打开串口接收，或调整搜索条件" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Setter Property="Foreground" Value="{StaticResource SUI.Brush.TextSecondary}"/><Style.Triggers><DataTrigger Binding="{Binding Items.Count, ElementName=TrafficList}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
      <TextBlock Grid.Row="3" Text="{Binding TrafficSummary}" Style="{StaticResource Label}"/>
     </Grid></Border>
     <GridSplitter Grid.Row="1" Height="12" Style="{StaticResource SUI.GridSplitter.Horizontal}"/>
@@ -57,9 +50,8 @@
      <StackPanel Grid.Row="2"><Button Content="发送所选" Command="{Binding SendSelectedCommand}" Style="{StaticResource SUI.Button.Primary}"/><TextBlock Text="表格支持行内编辑、列宽调整与横向滚动。" TextWrapping="Wrap" Style="{StaticResource Label}"/></StackPanel>
     </Grid></TabItem>
     <TabItem Header="帧详情"><StackPanel Margin="0,12,0,0"><TextBlock Text="原始帧结构" Style="{StaticResource Heading}"/><TreeView><TreeViewItem Header="选中帧 · 只读" IsExpanded="True"><TreeViewItem Header="{Binding SelectedFrame.Direction}"/><TreeViewItem Header="{Binding SelectedFrame.Hex}"/><TreeViewItem Header="{Binding SelectedFrame.Timestamp}"/></TreeViewItem></TreeView><TextBlock Text="原始数据验证；未实现 Modbus / CRC 解码。" TextWrapping="Wrap" Style="{StaticResource Label}"/></StackPanel></TabItem>
-    <TabItem Header="验收记录"><StackPanel Margin="0,12,0,0"><TextBlock Text="验证进度" Style="{StaticResource Heading}"/><TextBlock Text="{Binding CoverageText}" TextWrapping="Wrap"/><ProgressBar Value="{Binding Coverage, Mode=OneWay}" Maximum="10" Margin="0,16"/><TextBlock Text="接入、连接、发送、搜索、暂停、清屏、场景、故障、主题、导出，共 10 种操作。此进度仅表示已触发，不代表验收通过。" TextWrapping="Wrap" Style="{StaticResource Label}"/><Button Content="清零计数" Command="{Binding ResetCountersCommand}"/><TextBlock Text="深色主题、容器型 Card、缺失控件等结论见 docs/SUI-Validation-Report.md。" TextWrapping="Wrap" Style="{StaticResource Label}"/></StackPanel></TabItem>
    </TabControl></Border>
   </Grid>
-  <Grid Grid.Row="2" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}"/><TextBlock Grid.Column="1" Text="{Binding Counters}" Margin="16,0,0,0"/></Grid>
+  <Grid Grid.Row="1" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}"/><TextBlock Grid.Column="1" Text="{Binding Counters}" Margin="16,0,0,0"/><Button Grid.Column="2" Content="清零计数" Command="{Binding ResetCountersCommand}" Padding="8,0" Margin="12,0,0,0"/></Grid>
  </Grid>
 </Window>

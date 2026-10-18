@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using SerialLink.App.Services;
 using SerialLink.App.ViewModels;
 namespace SerialLink.App;
@@ -8,9 +8,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        var suiVersion = typeof(SUI.SUICard).Assembly.GetName().Version!.ToString(3);
-        Title = $"Serial Link · SUI {suiVersion} 串口工具";
-        SuiVersionLabel.Text = $"NuGet {suiVersion} / .NET 10";
         var verify = Environment.GetCommandLineArgs().Contains("--verify");
         var vm = new MainViewModel(verify ? new MockSerialSessionService() : new SerialSessionService());
         if (!verify) vm.ExportPathRequested = () => { var dialog = new Microsoft.Win32.SaveFileDialog { FileName = "traffic.txt", Filter = "日志文本 (*.txt)|*.txt|所有文件 (*.*)|*.*" }; return dialog.ShowDialog(this) == true ? dialog.FileName : null; };

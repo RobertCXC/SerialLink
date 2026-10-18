@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -20,20 +20,19 @@ public sealed class CommandItem
 {
     public bool Enabled { get; set; } = true;
     public string Name { get; set; } = "新指令";
-    public string Data { get; set; } = "01 03 00 00 00 02";
+    public string Data { get; set; } = "";
 }
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly ISerialSessionService service;
     private readonly string settingsPath;
     private readonly DispatcherTimer timer;
-    private readonly HashSet<string> actions = ["接入"];
     private readonly List<RelayCommand> relayCommands = [];
     private readonly Queue<TrafficFrame> pending = new();
     private long rx, tx;
     private int errors;
     private bool connected, paused, streaming, hexDisplay = true, showTimestamp = true, wrap = true, dtr, rts;
-    private string search = "", sendText = "01 03 00 00 00 02", sendMode = "HEX", ending = "无", status = "就绪 · 请选择串口", baudRate = "115200", handshake = "None";
+    private string search = "", sendText = "", sendMode = "HEX", ending = "无", status = "就绪 · 请选择串口", baudRate = "115200", handshake = "None";
     private string port = "", scenario = "标准帧 · 24 条";
     public MainViewModel(ISerialSessionService session, string? configurationPath = null)
     {
@@ -48,9 +47,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         PauseCommand = Make(() => { Paused = !Paused; if (!Paused) { foreach (var f in pending) AddVisible(f); pending.Clear(); } Changed(nameof(TrafficSummary)); Mark("暂停", Paused ? "已暂停显示，接收计数继续" : "已恢复显示"); });
         ClearCommand = Make(() => { Traffic.Clear(); pending.Clear(); SelectedFrame = null; Changed(nameof(TrafficSummary)); Mark("清屏", "显示已清空，字节计数保留"); });
         ResetCountersCommand = Make(() => { rx = tx = errors = 0; Changed(nameof(Counters)); Status = "计数已清零，显示保留"; });
-        LoadScenarioCommand = Make(LoadScenario, () => service is MockSerialSessionService || !connected);
+        LoadScenarioCommand = Make(LoadScenario, () => service is MockSerialSessionService);
         FaultCommand = Make(() => { Disconnect(); errors++; Changed(nameof(Counters)); Mark("故障", "测试断开：连接已关闭，发送禁用，日志保留（故障注入）"); });
-        ThemeProbeCommand = Make(() => { Application.Current.Resources["SUI.Brush.Surface"] = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(36, 40, 50)); Application.Current.Resources["SUI.Brush.Text"] = System.Windows.Media.Brushes.White; Mark("主题", "已覆盖应用颜色令牌；观察控件是否仍为浅色（SUI-GAP-001）"); });
         ExportCommand = Make(() => { try { var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SerialLink.Validation"); System.IO.Directory.CreateDirectory(dir); var path = ExportPathRequested != null ? ExportPathRequested() : System.IO.Path.Combine(dir, "traffic.txt"); if (path == null) return; System.IO.File.WriteAllLines(path, TrafficView.Cast<TrafficFrame>().Select(f => $"{f.Timestamp:O}\t{f.Direction}\t{f.Hex}")); Mark("导出", $"已导出当前视图：{path}"); } catch (Exception ex) { Status = $"导出失败：{ex.Message}"; } });
         AddCommand = Make(() => { var c = new CommandItem { Name = $"指令 {Commands.Count + 1}" }; Commands.Add(c); SelectedCommand = c; Status = "已新增，可双击单元格编辑"; });
         RemoveCommand = Make(() => { if (SelectedCommand is {} c) { var i = Commands.IndexOf(c); Commands.Remove(c); SelectedCommand = Commands.ElementAtOrDefault(Math.Min(i, Commands.Count - 1)); Status = "已删除指令"; } }, () => SelectedCommand != null);
@@ -60,7 +58,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         SendSelectedCommand = Make(() => { if (SelectedCommand is {} c) { if (!c.Enabled) { Status = "该指令未启用"; return; } SendMode = "HEX"; SendText = c.Data; Send(); } }, () => connected && SelectedCommand != null);
         AddFrameCommand = Make(() => { if (SelectedFrame is {} f) { var c = new CommandItem { Name = "来自选中帧", Data = f.Hex }; Commands.Add(c); SelectedCommand = c; Status = "选中帧已加入指令表"; } }, () => SelectedFrame != null);
         FocusSearchCommand = Make(() => FocusSearchRequested?.Invoke());
-        Commands.Add(new() { Name = "读取温度" }); Commands.Add(new() { Name = "设置阈值", Data = "01 06 00 01 00 19" }); SelectedCommand = Commands[0];
+        if (service is MockSerialSessionService) { Commands.Add(new() { Name = "测试指令", Data = "01 03 00 00 00 02" }); SelectedCommand = Commands[0]; SendText = "01 03 00 00 00 02"; }
         timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(50) };
         timer.Tick += (_, _) => { if (connected && Streaming) { try { for (var i = 0; i < 5; i++) { var frame = service.Receive(); if (frame == null) break; Accept(frame); } } catch (Exception ex) { HandleDeviceError(ex); } } };
         timer.Start(); if (service is MockSerialSessionService) LoadScenario(); else { streaming = true; RestoreSettings(); }
@@ -72,10 +70,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null) { if (EqualityComparer<T>.Default.Equals(field, value)) return false; field = value; Changed(name); return true; }
     private RelayCommand Make(Action run, Func<bool>? can = null) { var c = new RelayCommand(run, can); relayCommands.Add(c); return c; }
     private void RefreshCommands() { foreach (var c in relayCommands) c.Refresh(); }
-    private void Mark(string key, string message) { actions.Add(key); Status = message; Changed(nameof(Coverage)); Changed(nameof(CoverageText)); }
+    private void Mark(string key, string message) { Status = message; }
     public string Status { get => status; private set => Set(ref status, value); }
-    public int Coverage => actions.Count;
-    public string CoverageText => $"已触发 {Coverage}/10 种操作";
     public string Counters => $"RX {rx:N0} B  |  TX {tx:N0} B  |  错误 {errors}  |  UTF-8";
     public string TrafficSummary => $"显示 {(TrafficView as CollectionView)?.Count:N0} / {Traffic.Count:N0} 帧 · 暂存 {pending.Count:N0} · {(Paused ? "已暂停显示" : "实时视图")}";
     public string ConnectionAction => connected ? "断开连接" : "打开串口";
@@ -92,7 +88,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool CanSetRts => Handshake != "RTS/CTS";
     public string BaudRate { get => baudRate; set => Set(ref baudRate, value); }
     public string Port { get => port; set => Set(ref port, value); }
-    public string Scenario { get => scenario; set => Set(ref scenario, value); }
+    internal string Scenario { get => scenario; set => Set(ref scenario, value); }
     public string DataBits { get; set; } = "8";
     public string StopBits { get; set; } = "1";
     public string Parity { get; set; } = "None";
@@ -101,7 +97,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string[] StopBitsOptions { get; } = ["1", "1.5", "2"];
     public string[] Parities { get; } = ["None", "Odd", "Even", "Mark", "Space"];
     public string[] Handshakes { get; } = ["None", "RTS/CTS", "XON/XOFF"];
-    public string[] Scenarios { get; } = ["标准帧 · 24 条", "空列表", "长文本", "10,000 条日志"];
+    internal string[] Scenarios { get; } = ["标准帧 · 24 条", "空列表", "长文本", "10,000 条日志"];
     public string[] SendModes { get; } = ["HEX", "文本"];
     public string[] Endings { get; } = ["无", "CR", "LF", "CRLF"];
     public ObservableCollection<string> Ports { get; }
@@ -156,9 +152,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public RelayCommand PauseCommand { get; }
     public RelayCommand ClearCommand { get; }
     public RelayCommand ResetCountersCommand { get; }
-    public RelayCommand LoadScenarioCommand { get; }
-    public RelayCommand FaultCommand { get; }
-    public RelayCommand ThemeProbeCommand { get; }
+    internal RelayCommand LoadScenarioCommand { get; }
+    internal RelayCommand FaultCommand { get; }
     public RelayCommand ExportCommand { get; }
     public RelayCommand AddCommand { get; }
     public RelayCommand RemoveCommand { get; }

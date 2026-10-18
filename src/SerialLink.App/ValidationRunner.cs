@@ -41,9 +41,11 @@ internal static class ValidationRunner
                 Check("完整配置传入串口服务", probe.LastSettings is { BaudRate: 57600, DataBits: 7, StopBits: "2", Parity: "Even", Handshake: "XON/XOFF", Dtr: true, Rts: true });
             }
             var configPath = Path.Combine(output, "settings-test.json");
+            if (File.Exists(configPath)) File.Delete(configPath);
             using (var saved = new MainViewModel(new SerialSessionService(), configPath))
             {
                 Check("真实模式启动无模拟日志", saved.Traffic.Count == 0 && saved.Streaming);
+                Check("新配置不预置发送内容和示例指令", saved.SendText == "" && saved.Commands.Count == 0);
                 saved.BaudRate = "38400"; saved.Commands.Clear(); saved.Commands.Add(new() { Name = "持久化测试", Data = "CA FE", Enabled = false });
                 saved.SendMode = "文本"; saved.SendText = "配置恢复"; saved.Ending = "CRLF";
             }
@@ -89,9 +91,6 @@ internal static class ValidationRunner
             var bounds = window.TrafficList.TransformToAncestor((Visual)window.Content).TransformBounds(new Rect(window.TrafficList.RenderSize));
             Check("最小窗口主日志仍可见", bounds.Width > 100 && bounds.Right <= ((FrameworkElement)window.Content).ActualWidth);
             window.Width = 1500; window.Height = 900; vm.Scenario = "标准帧 · 24 条"; vm.LoadScenarioCommand.Execute(null); await Layout();
-            var surfaceBefore = window.CommandGrid.Background;
-            vm.ThemeProbeCommand.Execute(null); await Layout();
-            Observe("应用主题令牌覆盖实验", new { actual = window.CommandGrid.Background.ToString(), requested = "#FF242832", sameObject = ReferenceEquals(surfaceBefore, window.CommandGrid.Background), darkThemePass = window.CommandGrid.Background.ToString() == "#FF242832" }); Capture("06-theme-probe.png");
             var selectedHost = (ContentPresenter)window.CommandTabs.Template.FindName("PART_SelectedContentHost", window.CommandTabs);
             Check("Tab 默认填充无需宿主适配", selectedHost.HorizontalAlignment == HorizontalAlignment.Stretch && selectedHost.VerticalAlignment == VerticalAlignment.Stretch && window.CommandGrid.ActualHeight > 300, new { window.CommandGrid.ActualHeight, selectedHost.VerticalAlignment });
             var selectedTab = (TabItem)window.CommandTabs.Items[0];
