@@ -14,10 +14,10 @@ dotnet run --project src/SerialLink.App -c Release
 也可直接启动 `src/SerialLink.App/bin/Release/net10.0-windows/SerialLink.App.exe`（需要 .NET 10 Desktop Runtime）。
 
 ```powershell
-pwsh -NoProfile -File scripts/Validate.ps1
+pwsh -NoProfile -File scripts/Validate.ps1 -Output docs/screenshots/0.0.7
 ```
 
-验证脚本在真实 WPF 窗口中执行宿主断言，并输出 `docs/screenshots/validation-results.json` 和 PNG。已知 SUI 能力缺口单独记录，脚本返回成功不表示深色主题等缺口通过。PNG 是 WPF Visual 渲染，覆盖内容区域，不含标题栏与弹出层；人工窗口检查使用 Windows computer-use。
+验证脚本在真实 WPF 窗口中执行宿主断言，并输出 `docs/screenshots/0.0.7/validation-results.json` 和 PNG。已知 SUI 能力缺口单独记录，脚本返回成功不表示深色主题等缺口通过。PNG 是 WPF Visual 渲染，覆盖内容区域，不含标题栏与弹出层；人工窗口检查使用 Windows computer-use。
 
 ## 操作路径
 
@@ -32,11 +32,11 @@ pwsh -NoProfile -File scripts/Validate.ps1
 
 ## 实现边界
 
-- `PackageReference SUI 0.0.6` + `packages.lock.json`；没有本地 DLL 引用、ProjectReference 或复制 SUI 模板。
+- `PackageReference SUI 0.0.7` + `packages.lock.json`；没有本地 DLL 引用、ProjectReference 或复制 SUI 模板。
 - `Services/ISerialSessionService`（位于 MockSerialSessionService.cs）：连接、模拟收发接口；ViewModel 不持有 SerialPort。
 - `MainViewModel`：绑定、命令、过滤、显示缓存；`MainWindow`：纯视图行为（焦点、滚动、复制、表格提交）。
 - `ValidationRunner`：STA/WPF 集成回归入口 `--verify <输出目录>`。
 - 使用 SUI 的隐式控件样式及公开 Button、Switch、Splitter 样式键。业务面板用 WPF Border 组合主题令牌，原因见 SUI-GAP-003。
-- 宿主对 TabItem 显式设置 Stretch，是已登记的最小布局适配，不替换库模板。
+- 0.0.7 官方包已修复 Tab 默认填充；宿主不再设置显式 Stretch。包使用项目独立缓存 `artifacts/nuget-packages`，避免与本地预发布同版本包混用。
 
 未实现真实串口、CRC/Modbus、脚本、定时发送、回放、配置持久化、命令文件导入导出。未提供原始参考图片，视觉按设计书文字规范验证。深色目标未通过，不能宣称完整阶段 1 验收完成。

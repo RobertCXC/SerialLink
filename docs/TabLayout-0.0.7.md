@@ -11,3 +11,7 @@
 SUI `samples/SUI.TabLayoutChecks` 同时执行最小布局与真实 SerialLink MainWindow 回归，共 53 条断言通过。SerialLink 原有验证程序已移除人为设置 Center 基线和重新应用 Stretch 的步骤，改为验证默认填充；`pwsh -NoProfile -File scripts/Validate.ps1 -Output artifacts/sui-0.0.7-regression` 共 26 条断言通过，构建 0 警告、0 错误。该目录保存当前运行截图与 JSON，不覆盖旧版报告截图。
 
 公开发布后，需要从 nuget.org 使用干净缓存重新还原同版包，再运行上述验证。当前结论为“本地新 NuGet 包回归通过”，不宣称公开发布验收已完成。
+
+## 官方发布包复验已完成
+
+上述为历史本地包记录；本次已从 nuget.org 干净缓存下载正式包。正式包与本地包哈希不同，锁文件已更新至正式包。33 条宿主断言通过，见 [当前总报告](SUI-Validation-Report.md) 和 [结果](screenshots/0.0.7/validation-results.json)。

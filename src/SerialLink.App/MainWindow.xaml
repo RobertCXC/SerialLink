@@ -1,10 +1,10 @@
 <Window x:Class="SerialLink.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sui="clr-namespace:SUI;assembly=SUI"
- Title="Serial Link · SUI 0.0.6 可用性验证" Width="1500" Height="900" MinWidth="1150" MinHeight="700" Background="{StaticResource SUI.Brush.Background}" Foreground="{StaticResource SUI.Brush.Text}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" WindowStartupLocation="CenterScreen">
+ Title="Serial Link · SUI 可用性验证" Width="1500" Height="900" MinWidth="1150" MinHeight="700" Background="{StaticResource SUI.Brush.Background}" Foreground="{StaticResource SUI.Brush.Text}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" WindowStartupLocation="CenterScreen">
  <Window.InputBindings><KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendCommand}"/><KeyBinding Key="F" Modifiers="Control" Command="{Binding FocusSearchCommand}"/></Window.InputBindings>
  <Grid Margin="20,12,20,8"><Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="*"/><RowDefinition Height="40"/></Grid.RowDefinitions>
   <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <StackPanel><TextBlock Text="SERIAL LINK" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="SUI 工作场景验证 / 模拟设备 · 不访问真实串口" Foreground="{StaticResource SUI.Brush.TextSecondary}"/></StackPanel>
-   <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="NuGet 0.0.6  /  .NET 10" VerticalAlignment="Center" Margin="0,0,16,0"/><Button Content="主题覆盖实验" Command="{Binding ThemeProbeCommand}" ToolTip="验证应用层颜色令牌能否覆盖包内静态资源"/></StackPanel>
+   <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock x:Name="SuiVersionLabel" Text="NuGet / .NET 10" VerticalAlignment="Center" Margin="0,0,16,0"/><Button Content="主题覆盖实验" Command="{Binding ThemeProbeCommand}" ToolTip="验证应用层颜色令牌能否覆盖包内静态资源"/></StackPanel>
   </Grid>
   <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="260" MinWidth="250"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*" MinWidth="440"/><ColumnDefinition Width="12"/><ColumnDefinition Width="340" MinWidth="300"/></Grid.ColumnDefinitions>
    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>

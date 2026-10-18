@@ -72,8 +72,23 @@ internal static class ValidationRunner
             Observe("应用主题令牌覆盖实验", new { actual = window.CommandGrid.Background.ToString(), requested = "#FF242832", sameObject = ReferenceEquals(surfaceBefore, window.CommandGrid.Background), darkThemePass = window.CommandGrid.Background.ToString() == "#FF242832" }); Capture("06-theme-probe.png");
             var selectedHost = (ContentPresenter)window.CommandTabs.Template.FindName("PART_SelectedContentHost", window.CommandTabs);
             Check("Tab 默认填充无需宿主适配", selectedHost.HorizontalAlignment == HorizontalAlignment.Stretch && selectedHost.VerticalAlignment == VerticalAlignment.Stretch && window.CommandGrid.ActualHeight > 300, new { window.CommandGrid.ActualHeight, selectedHost.VerticalAlignment });
+            var selectedTab = (TabItem)window.CommandTabs.Items[0];
+            Check("Tab 无宿主对齐本地值", selectedTab.ReadLocalValue(Control.HorizontalContentAlignmentProperty) == DependencyProperty.UnsetValue && selectedTab.ReadLocalValue(Control.VerticalContentAlignmentProperty) == DependencyProperty.UnsetValue);
+            for (int index = 0; index < window.CommandTabs.Items.Count; index++)
+            {
+                window.CommandTabs.SelectedIndex = index; await Layout();
+                Check($"Tab {index + 1} 切页后默认填充", selectedHost.HorizontalAlignment == HorizontalAlignment.Stretch && selectedHost.VerticalAlignment == VerticalAlignment.Stretch);
+            }
+            window.CommandTabs.SelectedIndex = 0; await Layout();
+            selectedTab.HorizontalContentAlignment = HorizontalAlignment.Center; selectedTab.VerticalContentAlignment = VerticalAlignment.Center;
+            window.CommandTabs.SelectedIndex = 1; await Layout(); window.CommandTabs.SelectedIndex = 0; await Layout();
+            Check("显式 Center 仍可生效", selectedHost.HorizontalAlignment == HorizontalAlignment.Center && selectedHost.VerticalAlignment == VerticalAlignment.Center);
+            selectedTab.ClearValue(Control.HorizontalContentAlignmentProperty); selectedTab.ClearValue(Control.VerticalContentAlignmentProperty);
+            window.CommandTabs.SelectedIndex = 1; await Layout(); window.CommandTabs.SelectedIndex = 0; await Layout();
+            Check("清除显式对齐后恢复库默认填充", selectedHost.HorizontalAlignment == HorizontalAlignment.Stretch && selectedHost.VerticalAlignment == VerticalAlignment.Stretch && window.CommandGrid.ActualHeight > 300);
             Capture("07-tab-default-layout.png");
             window.Width = 1150; window.Height = 700; await Layout(); Capture("08-final-minimum-window.png");
+            Check("最小窗口 Tab 默认仍填充", selectedHost.VerticalAlignment == VerticalAlignment.Stretch && window.CommandGrid.ActualHeight > 150);
             var commandBounds = window.CommandTabs.TransformToAncestor((Visual)window.Content).TransformBounds(new Rect(window.CommandTabs.RenderSize)); Check("最小窗口右栏未溢出", commandBounds.Right <= ((FrameworkElement)window.Content).ActualWidth + 1);
             window.Width = 1500; window.Height = 900; await Layout();
         }

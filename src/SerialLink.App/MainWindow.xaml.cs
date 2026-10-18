@@ -8,6 +8,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var suiVersion = typeof(SUI.SUICard).Assembly.GetName().Version!.ToString(3);
+        Title = $"Serial Link · SUI {suiVersion} 可用性验证";
+        SuiVersionLabel.Text = $"NuGet {suiVersion} / .NET 10";
         var vm = new MainViewModel(new MockSerialSessionService());
         DataContext = vm;
         TrafficList.AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new System.Windows.Controls.ScrollChangedEventHandler((_, e) => { if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0 && e.VerticalChange != 0) followTail = e.VerticalOffset + e.ViewportHeight >= e.ExtentHeight - 1; }));

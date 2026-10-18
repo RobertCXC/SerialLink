@@ -18,8 +18,8 @@
 - NuGet：https://www.nuget.org/packages/SUI
 - 源码：https://github.com/RobertCXC/SUI
 - 参考文档：https://robertcxc.github.io/SUI/
-- **以 NuGet 已发布版本为第一测试对象**；设计时核对安装包与文档 API 是否一致。按用户 2026-10-18 更正，以执行时 NuGet 最新稳定版为测试对象。本次已从官方索引核实为 **SUI 0.0.6**，包含 net48、net8.0-windows 与 net10.0-windows；本宿主继续采用 `net10.0-windows`。每轮升级锁定实际版本并重新验收，不将旧版结论直接套用到新版。
-- 安装示例：`dotnet add package SUI --version 0.0.6`；后续升级版本时重新执行回归测试。
+- **以 NuGet 已发布版本为第一测试对象**；设计时核对安装包与文档 API 是否一致。按用户 2026-10-18 更正，以执行时 NuGet 最新稳定版为测试对象。最新一轮已从官方索引核实为 **SUI 0.0.7**，包含 net48、net8.0-windows 与 net10.0-windows；本宿主继续采用 `net10.0-windows`。每轮升级锁定实际版本并重新验收，不将旧版结论直接套用到新版。
+- 安装示例：`dotnet add package SUI --version 0.0.7`；后续升级版本时重新执行回归测试。
 - 在 `App.xaml` 合并 `/SUI;component/SUIStyles.xaml`，优先使用 SUI 提供的隐式样式及显式样式键。
 - **禁止仅凭控件名称猜测 API**：先阅读对应版本手册与 Gallery，编译验证后再使用。
 

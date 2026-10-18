@@ -1,0 +1,14 @@
+{
+  "overrideBeforeLoad": false,
+  "applicationResource": "#FF242832",
+  "dictionaryResource": "#FFFFFFFF",
+  "dataGridDictionaryResource": "#FFFFFFFF",
+  "sameBrushAsDataGridDictionary": true,
+  "sameBrushAsRootDictionary": false,
+  "initialGridBackground": "#FFFFFFFF",
+  "afterOverride": "#FFFFFFFF",
+  "newlyCreatedGridBackground": "#FFFFFFFF",
+  "dynamicReferenceBackground": "#FF242832",
+  "frozen": true,
+  "mutateOriginalBrush": "InvalidOperationException"
+}
