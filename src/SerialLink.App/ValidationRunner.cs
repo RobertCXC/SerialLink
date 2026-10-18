@@ -32,6 +32,28 @@ internal static class ValidationRunner
         }
         try
         {
+            var probe = new MockSerialSessionService();
+            using (var configured = new MainViewModel(probe))
+            {
+                configured.BaudRate = "57600"; configured.DataBits = "7"; configured.StopBits = "2";
+                configured.Parity = "Even"; configured.Handshake = "XON/XOFF"; configured.Dtr = true; configured.Rts = true;
+                configured.ConnectCommand.Execute(null);
+                Check("完整配置传入串口服务", probe.LastSettings is { BaudRate: 57600, DataBits: 7, StopBits: "2", Parity: "Even", Handshake: "XON/XOFF", Dtr: true, Rts: true });
+            }
+            var configPath = Path.Combine(output, "settings-test.json");
+            using (var saved = new MainViewModel(new SerialSessionService(), configPath))
+            {
+                Check("真实模式启动无模拟日志", saved.Traffic.Count == 0 && saved.Streaming);
+                saved.BaudRate = "38400"; saved.Commands.Clear(); saved.Commands.Add(new() { Name = "持久化测试", Data = "CA FE", Enabled = false });
+                saved.SendMode = "文本"; saved.SendText = "配置恢复"; saved.Ending = "CRLF";
+            }
+            using (var restored = new MainViewModel(new SerialSessionService(), configPath))
+            {
+                Check("配置与指令表跨实例恢复", restored.BaudRate == "38400" && restored.Commands.Single() is { Name: "持久化测试", Data: "CA FE", Enabled: false } && restored.SendText == "配置恢复" && restored.SendMode == "文本" && restored.Ending == "CRLF");
+            }
+            var real = new SerialSessionService();
+            real.Configure(new("", 115200, 8, "1", "None", "None", false, false));
+            try { real.Connect(""); Check("空串口必须拒绝", false); } catch (InvalidOperationException) { Check("空串口拒绝且保持断开", !real.IsConnected); }
             await Layout();
             Check("NuGet 程序集加载", typeof(SUI.SUICard).Assembly.GetName().Name == "SUI", typeof(SUI.SUICard).Assembly.Location);
             Capture("01-baseline.png");

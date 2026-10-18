@@ -1,19 +1,20 @@
 using System.Text;
 namespace SerialLink.App.Services;
 
-public sealed record TrafficFrame(DateTime Timestamp, string Direction, byte[] Bytes)
+public sealed record TrafficFrame(DateTime Timestamp, string Direction, byte[] Bytes, string? DecodedText = null)
 {
     public string Hex => BitConverter.ToString(Bytes).Replace('-', ' ');
-    public string Text => Encoding.UTF8.GetString(Bytes);
+    public string Text => DecodedText ?? Encoding.UTF8.GetString(Bytes);
 }
 
 public interface ISerialSessionService
 {
     bool IsConnected { get; }
     string[] GetPorts();
+    void Configure(SerialSettings settings) { }
     void Connect(string port);
     void Disconnect();
-    TrafficFrame Receive();
+    TrafficFrame? Receive();
     TrafficFrame Send(byte[] bytes);
 }
 
@@ -21,6 +22,8 @@ public interface ISerialSessionService
 public sealed class MockSerialSessionService : ISerialSessionService
 {
     private int sequence;
+    public SerialSettings? LastSettings { get; private set; }
+    public void Configure(SerialSettings settings) => LastSettings = settings;
     public bool IsConnected { get; private set; }
     public string[] GetPorts() => ["COM3 · Demo sensor", "COM7 · Demo controller"];
     public void Connect(string port)

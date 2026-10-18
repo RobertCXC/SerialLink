@@ -9,13 +9,16 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         var suiVersion = typeof(SUI.SUICard).Assembly.GetName().Version!.ToString(3);
-        Title = $"Serial Link · SUI {suiVersion} 可用性验证";
+        Title = $"Serial Link · SUI {suiVersion} 串口工具";
         SuiVersionLabel.Text = $"NuGet {suiVersion} / .NET 10";
-        var vm = new MainViewModel(new MockSerialSessionService());
+        var verify = Environment.GetCommandLineArgs().Contains("--verify");
+        var vm = new MainViewModel(verify ? new MockSerialSessionService() : new SerialSessionService());
+        if (!verify) vm.ExportPathRequested = () => { var dialog = new Microsoft.Win32.SaveFileDialog { FileName = "traffic.txt", Filter = "日志文本 (*.txt)|*.txt|所有文件 (*.*)|*.*" }; return dialog.ShowDialog(this) == true ? dialog.FileName : null; };
         DataContext = vm;
         TrafficList.AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new System.Windows.Controls.ScrollChangedEventHandler((_, e) => { if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0 && e.VerticalChange != 0) followTail = e.VerticalOffset + e.ViewportHeight >= e.ExtentHeight - 1; }));
         vm.Traffic.CollectionChanged += (_, _) => { if (followTail && !scrollQueued) { scrollQueued = true; Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { scrollQueued = false; if (followTail && vm.Traffic.Count > 0) TrafficList.ScrollIntoView(vm.Traffic.Last()); })); } };
         vm.FocusSearchRequested += () => SearchBox.Focus();
+        Closing += (_, _) => { CommandGrid.CommitEdit(); CommandGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true); };
         Closed += (_, _) => vm.Dispose();
         var args = Environment.GetCommandLineArgs();
         if (args.Length > 2 && args[1] == "--verify") ContentRendered += async (_, _) => await ValidationRunner.Run(this, System.IO.Path.GetFullPath(args[2]));

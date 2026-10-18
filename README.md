@@ -1,42 +1,52 @@
-# SerialLink：SUI 日常开发可用性验证
+# SerialLink 串口调试工具
 
-这里是 SUI 的真实业务场景验证宿主。串口只是界面题材；程序只使用模拟数据，不访问设备。当前结论与未通过项目见 [验证报告](docs/SUI-Validation-Report.md)。
+SerialLink 使用 SUI 0.0.7 提供串口调试界面，默认运行访问真实串口。原来的 SUI 验收场景保留为独立测试入口。
 
 ## 启动
 
-Windows + .NET 10 SDK（本机已验证 10.0.602 / Desktop Runtime 10.0.13）：
+Windows + .NET 10 SDK / Desktop Runtime：
 
 ```powershell
 dotnet restore SerialLink.sln --locked-mode
 dotnet run --project src/SerialLink.App -c Release
 ```
 
-也可直接启动 `src/SerialLink.App/bin/Release/net10.0-windows/SerialLink.App.exe`（需要 .NET 10 Desktop Runtime）。
+也可启动 `src/SerialLink.App/bin/Release/net10.0-windows/SerialLink.App.exe`。
+
+## 操作
+
+1. 插入设备，点击刷新，选择 COM 端口。设置波特率、数据位、停止位、校验、流控及 DTR/RTS，再打开串口。连接期间锁定配置；RTS/CTS 接管 RTS。
+2. 单次发送支持 HEX 或 UTF-8 文本，支持无行尾、CR、LF、CRLF。HEX 非法时显示位置和原因，禁止发送。Ctrl+Enter 发送，Enter 换行。
+3. 实时接收默认开启。日志记录驱动每次读出的字节块，不代表完整协议帧。HEX 为原始字节；UTF-8 文本使用有状态解码器，跨读取块的字符会在后续字节到齐后显示。
+4. 搜索同时匹配 HEX 和文本，Ctrl+F 聚焦搜索。可切换 HEX、时间戳及换行。暂停只暂停显示，接收与计数继续；继续后展示缓存。关闭“实时接收”则停止读取驱动，长期关闭可能导致驱动缓存溢出。
+5. 清屏保留累计计数；验收记录中的清零计数保留日志。日志与暂停缓存分别保留最近 10,000 条，暂停缓存超限会告警并增加错误数。
+6. 导出打开文件保存对话框，将当前过滤视图按时间、RX/TX、原始 HEX 保存为 UTF-8 文本。
+7. 指令表支持编辑启用状态、名称和 HEX、新增、删除、复制、上下移动及发送所选。启用勾选决定所选指令是否允许发送，发送会应用当前行尾设置。日志右键可复制 HEX 或加入指令表；帧详情显示选中记录。
+8. 正常关闭窗口时，串口配置、显示选项、发送内容和指令表保存到 `%LOCALAPPDATA%/SerialLink/settings.json`，下次启动恢复。不会自动重连。保存失败会提示。
+9. 串口打开、读写失败时关闭连接并保留日志、增加错误数、显示原因。TX 记录表示驱动写入成功，不代表设备已确认收到；写超时可能已经发送部分字节，请检查设备后再重试。
+
+## 保留的 SUI 验收工具
+
+“加载场景”生成明确标注的测试数据，仅在断开连接时可用。它不来自真实设备，也不向设备发送。“测试断开连接”主动断开并记录测试错误。测试数据计入同一组显示计数；连接真实设备前可清屏和清零计数。
+
+“主题覆盖实验”仍用于观察 SUI 颜色令牌覆盖行为，不是完整深色主题。验收记录只统计操作触发次数。原 SUI 缺口与历史结论见 [SUI 验证报告](docs/SUI-Validation-Report.md)，该报告描述模拟宿主阶段。
+
+## 验证
 
 ```powershell
-pwsh -NoProfile -File scripts/Validate.ps1 -Output docs/screenshots/0.0.7
+pwsh -NoProfile -File scripts/Validate.ps1 -Output artifacts/functional-validation
 ```
 
-验证脚本在真实 WPF 窗口中执行宿主断言，并输出 `docs/screenshots/0.0.7/validation-results.json` 和 PNG。已知 SUI 能力缺口单独记录，脚本返回成功不表示深色主题等缺口通过。PNG 是 WPF Visual 渲染，覆盖内容区域，不含标题栏与弹出层；人工窗口检查使用 Windows computer-use。
+`--verify` 专用入口注入模拟串口，避免回归脚本访问设备或覆盖用户配置。脚本执行真实 WPF 窗口中的断言并输出 JSON 与 PNG。当前 37 项通过，覆盖参数传递、配置/指令恢复、真实模式空日志启动、发送字节和行尾、输入校验、搜索、暂停、缓存、指令操作与界面布局。
 
-## 操作路径
+实际设备通信需要连接外部串口设备或成对虚拟串口验证，当前未完成硬件环回验收。未实现界面未提供的 CRC/Modbus、定时批量发送、脚本、回放、指令文件导入导出、完整日志落盘。
 
-1. 直接启动即可浏览标准帧；点击“打开模拟连接”后发送。配置项锁定，断开后恢复。
-2. 输入非法 HEX，观察错误提示、预览与发送禁用；切换文本模式验证 UTF-8。
-3. 搜索过滤、暂停/继续、清屏、独立清零计数；左栏向下滚动可选择空列表、长文本与万行场景，以及实时模拟接收和故障注入。
-4. 在指令表双击编辑，新增/复制/调整顺序，发送所选；日志右键可复制 HEX 或加入指令表。
-5. 拖动两个方向的分隔线；切换“帧详情”和“验收记录”。进度表示操作被触发，不代表通过验收。
-6. “主题覆盖实验”复现 SUI-GAP-001；它不会切成完整深色主题。重新启动恢复基线。
+## 代码边界
 
-导出当前过滤后的视图到 `%LOCALAPPDATA%/SerialLink.Validation/traffic.txt`，重复导出会覆盖此演示文件。日志只在内存中保留最近 10,000 帧；暂停缓存另有 10,000 帧上限，超限显示告警并增加错误数。没有完整日志落盘服务。
+- `Services/SerialSessionService.cs`：基于 System.IO.Ports 的真实串口枚举、配置、读写和释放；读取每 50ms 轮询，每次最多读取 5 × 64KiB。
+- `Services/MockSerialSessionService.cs`：共享数据类型、输入解析、验收用模拟服务。
+- `MainViewModel`：绑定、命令、过滤、计数、显示缓存、配置持久化。
+- `MainWindow`：滚动、焦点、剪贴板、文件对话框及表格提交。
+- `ValidationRunner`：STA/WPF 集成回归。
 
-## 实现边界
-
-- `PackageReference SUI 0.0.7` + `packages.lock.json`；没有本地 DLL 引用、ProjectReference 或复制 SUI 模板。
-- `Services/ISerialSessionService`（位于 MockSerialSessionService.cs）：连接、模拟收发接口；ViewModel 不持有 SerialPort。
-- `MainViewModel`：绑定、命令、过滤、显示缓存；`MainWindow`：纯视图行为（焦点、滚动、复制、表格提交）。
-- `ValidationRunner`：STA/WPF 集成回归入口 `--verify <输出目录>`。
-- 使用 SUI 的隐式控件样式及公开 Button、Switch、Splitter 样式键。业务面板用 WPF Border 组合主题令牌，原因见 SUI-GAP-003。
-- 0.0.7 官方包已修复 Tab 默认填充；宿主不再设置显式 Stretch。包使用项目独立缓存 `artifacts/nuget-packages`，避免与本地预发布同版本包混用。
-
-未实现真实串口、CRC/Modbus、脚本、定时发送、回放、配置持久化、命令文件导入导出。未提供原始参考图片，视觉按设计书文字规范验证。深色目标未通过，不能宣称完整阶段 1 验收完成。
+本批只修改 SerialLink，未修改 SUI 控件、资源或 Gallery。
