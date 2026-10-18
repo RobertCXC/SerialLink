@@ -4,9 +4,9 @@
     "net10.0-windows7.0": {
       "SUI": {
         "type": "Direct",
-        "requested": "[0.0.6, )",
-        "resolved": "0.0.6",
-        "contentHash": "Xy3wA0w4qLL2JbjbiZiW0w5rlAjP/MSFWpB0eC+1rNRcnRzVubRipjG+EetucuO7vyGpjblMKOViQNpm38PLNg=="
+        "requested": "[0.0.7, )",
+        "resolved": "0.0.7",
+        "contentHash": "uCcnDlAU7EHlfvw2ZD9cMu5dSsbI3Iwf9k2LsqCPBn7YjTsZBEXecphJWPGi7n4gPg3Qw4aLnzggsPdNVdTJXg=="
       }
     }
   }

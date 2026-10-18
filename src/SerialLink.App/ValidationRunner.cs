@@ -33,7 +33,6 @@ internal static class ValidationRunner
         try
         {
             await Layout();
-            var baselineTab = (TabItem)window.CommandTabs.Items[0]; baselineTab.HorizontalContentAlignment = HorizontalAlignment.Center; baselineTab.VerticalContentAlignment = VerticalAlignment.Center; window.CommandTabs.SelectedIndex = 1; await Layout(); window.CommandTabs.SelectedIndex = 0; await Layout();
             Check("NuGet 程序集加载", typeof(SUI.SUICard).Assembly.GetName().Name == "SUI", typeof(SUI.SUICard).Assembly.Location);
             Capture("01-baseline.png");
             Observe("DataGrid 默认布局", new { window.CommandGrid.VerticalAlignment, window.CommandGrid.ActualHeight });
@@ -71,13 +70,14 @@ internal static class ValidationRunner
             var surfaceBefore = window.CommandGrid.Background;
             vm.ThemeProbeCommand.Execute(null); await Layout();
             Observe("应用主题令牌覆盖实验", new { actual = window.CommandGrid.Background.ToString(), requested = "#FF242832", sameObject = ReferenceEquals(surfaceBefore, window.CommandGrid.Background), darkThemePass = window.CommandGrid.Background.ToString() == "#FF242832" }); Capture("06-theme-probe.png");
-            // 仅设置布局属性，不替换 SUI 模板；保存最小修复对照。
-            var ancestors = new List<object>(); DependencyObject? parent = window.CommandGrid; while (parent != null) { if (parent is FrameworkElement fe) ancestors.Add(new { type = fe.GetType().Name, fe.Name, fe.VerticalAlignment, fe.ActualHeight }); parent = VisualTreeHelper.GetParent(parent); } Observe("布局祖先", ancestors); var tab = (TabItem)window.CommandTabs.Items[0]; tab.HorizontalContentAlignment = HorizontalAlignment.Stretch; tab.VerticalContentAlignment = VerticalAlignment.Stretch; window.CommandTabs.SelectedIndex = 1; await Layout(); window.CommandTabs.SelectedIndex = 0; await Layout(); Observe("TabItem stretch 后 DataGrid 高度", window.CommandGrid.ActualHeight); Check("TabItem stretch 恢复内容填充", window.CommandGrid.ActualHeight > 300); Capture("07-tab-layout-workaround.png");
+            var selectedHost = (ContentPresenter)window.CommandTabs.Template.FindName("PART_SelectedContentHost", window.CommandTabs);
+            Check("Tab 默认填充无需宿主适配", selectedHost.HorizontalAlignment == HorizontalAlignment.Stretch && selectedHost.VerticalAlignment == VerticalAlignment.Stretch && window.CommandGrid.ActualHeight > 300, new { window.CommandGrid.ActualHeight, selectedHost.VerticalAlignment });
+            Capture("07-tab-default-layout.png");
             window.Width = 1150; window.Height = 700; await Layout(); Capture("08-final-minimum-window.png");
             var commandBounds = window.CommandTabs.TransformToAncestor((Visual)window.Content).TransformBounds(new Rect(window.CommandTabs.RenderSize)); Check("最小窗口右栏未溢出", commandBounds.Right <= ((FrameworkElement)window.Content).ActualWidth + 1);
             window.Width = 1500; window.Height = 900; await Layout();
         }
         catch (Exception ex) { results.Add(new { fatal = ex.ToString() }); Environment.ExitCode = 1; }
-        finally { await File.WriteAllTextAsync(Path.Combine(output, "validation-results.json"), JsonSerializer.Serialize(new { date = DateTimeOffset.Now, framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription, suiVersion = "0.0.6", results }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); window.Close(); Application.Current.Shutdown(Environment.ExitCode); }
+        finally { await File.WriteAllTextAsync(Path.Combine(output, "validation-results.json"), JsonSerializer.Serialize(new { date = DateTimeOffset.Now, framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription, suiVersion = typeof(SUI.SUICard).Assembly.GetName().Version!.ToString(), results }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); window.Close(); Application.Current.Shutdown(Environment.ExitCode); }
     }
 }
