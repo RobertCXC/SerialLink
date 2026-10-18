@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -112,7 +112,17 @@ internal static class ValidationRunner
             window.Width = 1150; window.Height = 700; await Layout(); Capture("08-final-minimum-window.png");
             Check("最小窗口 Tab 默认仍填充", selectedHost.VerticalAlignment == VerticalAlignment.Stretch && window.CommandGrid.ActualHeight > 150);
             var commandBounds = window.CommandTabs.TransformToAncestor((Visual)window.Content).TransformBounds(new Rect(window.CommandTabs.RenderSize)); Check("最小窗口右栏未溢出", commandBounds.Right <= ((FrameworkElement)window.Content).ActualWidth + 1);
-            window.Width = 1500; window.Height = 900; await Layout();
+            foreach (var size in new[] { (Width: 1600, Height: 900), (Width: 1366, Height: 768) })
+            {
+                window.Width = size.Width; window.Height = size.Height; await Layout();
+                Capture($"09-layout-{size.Width}x{size.Height}.png");
+                var root = (FrameworkElement)window.Content;
+                var logBounds = window.TrafficList.TransformToAncestor(root).TransformBounds(new Rect(window.TrafficList.RenderSize));
+                var tableBounds = window.CommandGrid.TransformToAncestor(root).TransformBounds(new Rect(window.CommandGrid.RenderSize));
+                Check($"{size.Width}×{size.Height} 日志与指令表可见且未溢出", logBounds.Width > 300 && logBounds.Height > 150 && tableBounds.Height > 150 && tableBounds.Right <= root.ActualWidth && tableBounds.Bottom <= root.ActualHeight);
+            }
+            window.WindowState = WindowState.Maximized; await Layout(); Capture("10-maximized.png");
+            window.WindowState = WindowState.Normal; window.Width = 1600; window.Height = 900; await Layout();
         }
         catch (Exception ex) { results.Add(new { fatal = ex.ToString() }); Environment.ExitCode = 1; }
         finally { await File.WriteAllTextAsync(Path.Combine(output, "validation-results.json"), JsonSerializer.Serialize(new { date = DateTimeOffset.Now, framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription, suiVersion = typeof(SUI.SUICard).Assembly.GetName().Version!.ToString(), results }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); window.Close(); Application.Current.Shutdown(Environment.ExitCode); }

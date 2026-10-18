@@ -1,4 +1,4 @@
-# SerialLink 串口调试工具
+﻿# SerialLink 串口调试工具
 
 SerialLink 使用 SUI 0.0.7 提供串口调试界面，默认运行访问真实串口。原来的 SUI 验收场景保留为独立测试入口。
 
@@ -37,7 +37,7 @@ dotnet run --project src/SerialLink.App -c Release
 pwsh -NoProfile -File scripts/Validate.ps1 -Output artifacts/functional-validation
 ```
 
-`--verify` 专用入口注入模拟串口，避免回归脚本访问设备或覆盖用户配置。脚本执行真实 WPF 窗口中的断言并输出 JSON 与 PNG。当前 37 项通过，覆盖参数传递、配置/指令恢复、真实模式空日志启动、发送字节和行尾、输入校验、搜索、暂停、缓存、指令操作与界面布局。
+`--verify` 专用入口注入模拟串口，避免回归脚本访问设备或覆盖用户配置。脚本执行真实 WPF 窗口中的断言并输出 JSON 与 PNG。当前 39 项通过，覆盖参数传递、配置/指令恢复、真实模式空日志启动、发送字节和行尾、输入校验、搜索、暂停、缓存、指令操作与界面布局。
 
 实际设备通信需要连接外部串口设备或成对虚拟串口验证，当前未完成硬件环回验收。未实现界面未提供的 CRC/Modbus、定时批量发送、脚本、回放、指令文件导入导出、完整日志落盘。
 
@@ -50,3 +50,9 @@ pwsh -NoProfile -File scripts/Validate.ps1 -Output artifacts/functional-validati
 - `ValidationRunner`：STA/WPF 集成回归。
 
 本批只修改 SerialLink，未修改 SUI 控件、资源或 Gallery。
+
+## 界面布局
+
+保留 SUI 0.0.7 的样式与全部操作入口，三栏默认宽度为 `300 / * / 330`，栏间距 12，卡片内边距 16。顶部为 60、状态栏为 30；中间接收与发送区域按 7:3 分配并保留拖动调整，发送区最小高度 210。左侧参数与显示开关并排排列，小窗口可滚动访问测试场景。右侧指令表填充剩余高度，HEX 列自适应并允许横向滚动。
+
+布局回归覆盖 1600×900、1366×768、最小窗口与最大化，截图及断言输出到验证脚本指定目录。本次仅调整 SerialLink 的布局与文字间距，未修改串口逻辑、SUI 控件或 Gallery。
