@@ -1,0 +1,237 @@
+{
+  "date": "2026-10-18T12:22:38.6308406+08:00",
+  "framework": ".NET 10.0.13",
+  "suiVersion": "0.0.6",
+  "results": [
+    {
+      "name": "NuGet 程序集加载",
+      "pass": true,
+      "detail": "C:\\Users\\cxc\\Documents\\GitHub\\SerialLink\\src\\SerialLink.App\\bin\\Release\\net10.0-windows\\SUI.dll"
+    },
+    {
+      "name": "DataGrid 默认布局",
+      "observation": {
+        "VerticalAlignment": 3,
+        "ActualHeight": 110.6666666666667
+      }
+    },
+    {
+      "name": "未连接时发送禁用",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "非法波特率拒绝连接",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "连接后锁定配置并启用发送",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "HEX 非法字符定位及发送禁用",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "HEX 奇数位拒绝",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "空白 HEX 与行尾保持正确字节",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "UTF-8 文本发送",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "过滤不改变原始集合及计数",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "暂停只缓存显示并继续计数",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "继续展示暂存帧",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "清屏保留计数",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "长文本场景",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "空状态可继续操作",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "一万帧加载",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "SUI ListBox 实际虚拟化",
+      "pass": true,
+      "detail": {
+        "realized": 9,
+        "loadMs": 1445
+      }
+    },
+    {
+      "name": "滚动到底部后仍虚拟化",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "复制指令保持数据",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "指令顺序调整",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "删除后选中项有效",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "流控接管 RTS",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "视图导出文件",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "故障禁用发送保留日志",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "最小窗口主日志仍可见",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "应用主题令牌覆盖实验",
+      "observation": {
+        "actual": "#FFFFFFFF",
+        "requested": "#FF242832",
+        "sameObject": true,
+        "darkThemePass": false
+      }
+    },
+    {
+      "name": "布局祖先",
+      "observation": [
+        {
+          "type": "DataGrid",
+          "Name": "CommandGrid",
+          "VerticalAlignment": 3,
+          "ActualHeight": 110.6666666666667
+        },
+        {
+          "type": "Grid",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 227.9566666666667
+        },
+        {
+          "type": "ContentPresenter",
+          "Name": "PART_SelectedContentHost",
+          "VerticalAlignment": 1,
+          "ActualHeight": 239.9566666666667
+        },
+        {
+          "type": "Grid",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 704.6666666666666
+        },
+        {
+          "type": "TabControl",
+          "Name": "CommandTabs",
+          "VerticalAlignment": 3,
+          "ActualHeight": 704.6666666666666
+        },
+        {
+          "type": "Border",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 738.6666666666666
+        },
+        {
+          "type": "Grid",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 738.6666666666666
+        },
+        {
+          "type": "Grid",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 842.6666666666666
+        },
+        {
+          "type": "ContentPresenter",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 862.6666666666666
+        },
+        {
+          "type": "AdornerDecorator",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 862.6666666666666
+        },
+        {
+          "type": "Border",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 862.6666666666666
+        },
+        {
+          "type": "MainWindow",
+          "Name": "",
+          "VerticalAlignment": 3,
+          "ActualHeight": 900
+        }
+      ]
+    },
+    {
+      "name": "TabItem stretch 后 DataGrid 高度",
+      "observation": 534.3766666666667
+    },
+    {
+      "name": "TabItem stretch 恢复内容填充",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "最小窗口右栏未溢出",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}
