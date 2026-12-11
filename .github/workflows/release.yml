@@ -45,8 +45,8 @@ jobs:
           "semver=$semver" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8NoBOM
           "assembly_ver=$cleanVer" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8NoBOM
 
-      - name: Restore solution (locked mode)
-        run: dotnet restore SerialLink.sln --locked-mode
+      - name: Restore solution
+        run: dotnet restore SerialLink.sln
 
       - name: Run unit tests
         run: dotnet test SerialLink.sln -c Release --no-restore
