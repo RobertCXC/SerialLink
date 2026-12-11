@@ -1,57 +1,649 @@
-﻿<Window x:Class="SerialLink.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Serial Link 串口工具" Width="1600" Height="900" MinWidth="1150" MinHeight="700" Background="{StaticResource SUI.Brush.Background}" Foreground="{StaticResource SUI.Brush.Text}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" WindowStartupLocation="CenterScreen">
- <Window.InputBindings><KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendCommand}"/><KeyBinding Key="F" Modifiers="Control" Command="{Binding FocusSearchCommand}"/></Window.InputBindings>
- <Grid Margin="16,12,16,0"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="30"/></Grid.RowDefinitions>
-  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="300" MinWidth="300"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*" MinWidth="440"/><ColumnDefinition Width="12"/><ColumnDefinition Width="330" MinWidth="330"/></Grid.ColumnDefinitions>
-   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
-    <Border Style="{StaticResource Panel}"><StackPanel><TextBlock Text="串口配置" Style="{StaticResource Heading}"/>
-     <StackPanel IsEnabled="{Binding CanConfigure}"><TextBlock Text="串口端口" Style="{StaticResource Label}"/>
-      <DockPanel><Button DockPanel.Dock="Right" Content="刷新" Command="{Binding RefreshCommand}" Margin="8,0,0,0"/><ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding Port}" AutomationProperties.Name="串口端口"/></DockPanel>
-      <TextBlock Text="波特率 · 支持自定义" Style="{StaticResource Label}"/><ComboBox IsEditable="True" ItemsSource="{Binding BaudRates}" Text="{Binding BaudRate, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="波特率"/>
-      <UniformGrid Columns="2"><StackPanel Margin="0,0,8,0"><TextBlock Text="数据位" Style="{StaticResource Label}"/><ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" AutomationProperties.Name="数据位"/></StackPanel><StackPanel><TextBlock Text="停止位" Style="{StaticResource Label}"/><ComboBox ItemsSource="{Binding StopBitsOptions}" SelectedItem="{Binding StopBits}" AutomationProperties.Name="停止位"/></StackPanel></UniformGrid>
-      <UniformGrid Columns="2"><StackPanel Margin="0,0,8,0"><TextBlock Text="校验" Style="{StaticResource Label}"/><ComboBox ItemsSource="{Binding Parities}" SelectedItem="{Binding Parity}" AutomationProperties.Name="校验"/></StackPanel><StackPanel><TextBlock Text="流控" Style="{StaticResource Label}"/><ComboBox ItemsSource="{Binding Handshakes}" SelectedItem="{Binding Handshake}" AutomationProperties.Name="流控"/></StackPanel></UniformGrid>
-      <UniformGrid Columns="2" Margin="0,10,0,0"><CheckBox Content="DTR" IsChecked="{Binding Dtr}"/><CheckBox Content="RTS" IsChecked="{Binding Rts}" IsEnabled="{Binding CanSetRts}"/></UniformGrid>
-     </StackPanel>
-     <Button Content="{Binding ConnectionAction}" Command="{Binding ConnectCommand}" Style="{StaticResource SUI.Button.Primary}" Margin="0,12,0,0"/>
-    </StackPanel></Border>
-    <Border Style="{StaticResource Panel}" Margin="0,12,0,0"><StackPanel><TextBlock Text="接收设置" Style="{StaticResource Heading}"/>
-     <UniformGrid Columns="2" Rows="2"><CheckBox Content="HEX 显示" IsChecked="{Binding HexDisplay}" Margin="0,0,0,10"/><CheckBox Content="显示时间戳" IsChecked="{Binding ShowTimestamp}" Margin="0,0,0,10"/><CheckBox Content="自动换行" IsChecked="{Binding Wrap}"/><CheckBox Content="实时接收" ToolTip="关闭后停止读取驱动缓存；暂停显示请使用监视器中的暂停按钮" IsChecked="{Binding Streaming}"/></UniformGrid>
-     <TextBlock Text="仅保留最近 10,000 帧；清屏不清零累计计数。" TextWrapping="Wrap" Style="{StaticResource Label}"/>
-    </StackPanel></Border>
-   </StackPanel></ScrollViewer>
-   <GridSplitter Grid.Column="1" Width="12" HorizontalAlignment="Stretch" Style="{StaticResource CustomGridSplitterStyle}"/>
-   <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="7*" MinHeight="180"/><RowDefinition Height="12"/><RowDefinition Height="3*" MinHeight="210"/></Grid.RowDefinitions>
-    <Border Style="{StaticResource Panel}"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <DockPanel><TextBlock Text="接收监视器" Style="{StaticResource Heading}"/><TextBlock Text="RX / TX" Foreground="{StaticResource SUI.Brush.TextSecondary}" HorizontalAlignment="Right"/></DockPanel>
-     <Grid Grid.Row="1" Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="搜索帧" ToolTip="搜索原始 HEX 或文本；Ctrl+F"/><Button Grid.Column="1" Content="{Binding PauseAction}" Command="{Binding PauseCommand}" Margin="8,0,0,0"/><Button Grid.Column="2" Content="清屏" Command="{Binding ClearCommand}" Margin="8,0,0,0"/><Button Grid.Column="3" Content="导出" Command="{Binding ExportCommand}" Margin="8,0,0,0"/></Grid>
-     <ListBox x:Name="TrafficList" Grid.Row="2" ItemsSource="{Binding TrafficView}" SelectedItem="{Binding SelectedFrame}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="接收日志">
-      <ListBox.ContextMenu><ContextMenu><MenuItem Header="复制 HEX" Click="CopyFrame_Click"/><MenuItem Header="加入指令表" Command="{Binding AddFrameCommand}"/></ContextMenu></ListBox.ContextMenu>
-      <ListBox.ItemTemplate><DataTemplate><Grid Margin="0,4" MinWidth="350"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <TextBlock Text="{Binding Timestamp, StringFormat=HH:mm:ss.fff}" FontFamily="Consolas" Margin="0,0,10,0"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource SUI.Brush.TextSecondary}"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.ShowTimestamp, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-       <TextBlock Grid.Column="1" Text="{Binding Direction}" FontWeight="SemiBold"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#107C10"/><Style.Triggers><DataTrigger Binding="{Binding Direction}" Value="TX"><Setter Property="Foreground" Value="#0F6CBD"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-       <TextBlock Grid.Column="2" FontFamily="Consolas" MaxWidth="900"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{Binding Hex}"/><Setter Property="TextWrapping" Value="Wrap"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.HexDisplay, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="Text" Value="{Binding Text}"/></DataTrigger><DataTrigger Binding="{Binding DataContext.Wrap, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="TextWrapping" Value="NoWrap"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-      </Grid></DataTemplate></ListBox.ItemTemplate>
-     </ListBox>
-     <TextBlock Grid.Row="2" Text="暂无数据 · 请打开串口接收，或调整搜索条件" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Setter Property="Foreground" Value="{StaticResource SUI.Brush.TextSecondary}"/><Style.Triggers><DataTrigger Binding="{Binding Items.Count, ElementName=TrafficList}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-     <TextBlock Grid.Row="3" Text="{Binding TrafficSummary}" Style="{StaticResource Label}"/>
-    </Grid></Border>
-    <GridSplitter Grid.Row="1" Height="12" Style="{StaticResource SUI.GridSplitter.Horizontal}"/>
-    <Border Grid.Row="2" Style="{StaticResource Panel}"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><TextBlock Text="单次发送" Style="{StaticResource Heading}"/>
-     <TextBox Grid.Row="1" Text="{Binding SendText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" AutomationProperties.Name="发送内容" ToolTip="Ctrl+Enter 发送；Enter 换行"/>
-     <DockPanel Grid.Row="2" Margin="0,10,0,0"><Button Content="发送" DockPanel.Dock="Right" Command="{Binding SendCommand}" Style="{StaticResource SUI.Button.Primary}" Margin="8,0,0,0"/><ComboBox DockPanel.Dock="Left" Width="82" ItemsSource="{Binding SendModes}" SelectedItem="{Binding SendMode}" AutomationProperties.Name="发送模式"/><ComboBox DockPanel.Dock="Left" Width="90" Margin="8,0,0,0" ItemsSource="{Binding Endings}" SelectedItem="{Binding Ending}" AutomationProperties.Name="行尾"/><TextBlock Text="{Binding InputError}" Foreground="{StaticResource SUI.Brush.Danger}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,0,0,0"/></DockPanel>
-     <TextBlock Grid.Row="3" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" Style="{StaticResource Label}"/>
-    </Grid></Border>
-   </Grid>
-   <GridSplitter Grid.Column="3" Width="12" HorizontalAlignment="Stretch" Style="{StaticResource CustomGridSplitterStyle}"/>
-   <Border Grid.Column="4" Style="{StaticResource Panel}"><TabControl x:Name="CommandTabs" TabStripPlacement="Top">
-    <TabItem Header="多条发送"><Grid Margin="0,12,0,0"><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <DataGrid x:Name="CommandGrid" ItemsSource="{Binding Commands}" SelectedItem="{Binding SelectedCommand}" AutoGenerateColumns="False" CanUserAddRows="False" EnableRowVirtualization="True" EnableColumnVirtualization="True" AutomationProperties.Name="指令表"><DataGrid.Columns><DataGridCheckBoxColumn Header="启用" Binding="{Binding Enabled}"/><DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="80"/><DataGridTextColumn Header="HEX 内容" Binding="{Binding Data}" Width="*" MinWidth="110"/></DataGrid.Columns></DataGrid>
-     <WrapPanel Grid.Row="1" Margin="0,12,0,0"><Button Content="新增" Command="{Binding AddCommand}" Margin="0,0,6,6"/><Button Content="删除" Command="{Binding RemoveCommand}" Margin="0,0,6,6"/><Button Content="复制" Command="{Binding DuplicateCommand}" Margin="0,0,6,6"/><Button Content="上移" Command="{Binding MoveUpCommand}" Margin="0,0,6,6"/><Button Content="下移" Command="{Binding MoveDownCommand}" Margin="0,0,6,6"/></WrapPanel>
-     <StackPanel Grid.Row="2"><Button Content="发送所选" Command="{Binding SendSelectedCommand}" Style="{StaticResource SUI.Button.Primary}"/><TextBlock Text="表格支持行内编辑、列宽调整与横向滚动。" TextWrapping="Wrap" Style="{StaticResource Label}"/></StackPanel>
-    </Grid></TabItem>
-    <TabItem Header="帧详情"><StackPanel Margin="0,12,0,0"><TextBlock Text="原始帧结构" Style="{StaticResource Heading}"/><TreeView><TreeViewItem Header="选中帧 · 只读" IsExpanded="True"><TreeViewItem Header="{Binding SelectedFrame.Direction}"/><TreeViewItem Header="{Binding SelectedFrame.Hex}"/><TreeViewItem Header="{Binding SelectedFrame.Timestamp}"/></TreeViewItem></TreeView><TextBlock Text="原始数据验证；未实现 Modbus / CRC 解码。" TextWrapping="Wrap" Style="{StaticResource Label}"/></StackPanel></TabItem>
-   </TabControl></Border>
-  </Grid>
-  <Grid Grid.Row="1" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}"/><TextBlock Grid.Column="1" Text="{Binding Counters}" Margin="16,0,0,0"/><Button Grid.Column="2" Content="清零计数" Command="{Binding ResetCountersCommand}" Padding="8,0" Margin="12,0,0,0"/></Grid>
- </Grid>
+﻿<Window x:Class="SerialLink.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sui="clr-namespace:SUI;assembly=SUI"
+        xmlns:conv="clr-namespace:SUI.Converters;assembly=SUI"
+        xmlns:models="clr-namespace:SerialLink.Core.Models;assembly=SerialLink.Core"
+        Style="{StaticResource SUI.Window}"
+        Title="Serial Link 串口工具"
+        Width="1600" Height="900"
+        MinWidth="1150" MinHeight="700"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendCommand}"/>
+        <KeyBinding Key="F" Modifiers="Control" Command="{Binding FocusSearchCommand}"/>
+    </Window.InputBindings>
+
+    <Grid>
+        <sui:SUIToastHost x:Name="ToastHost"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Top"
+                          Margin="0,12,16,0"
+                          Panel.ZIndex="100"
+                          Duration="0:0:2.5"/>
+
+        <Grid Margin="16,12,16,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <sui:SUIInfoBar x:Name="AlertBanner"
+                            Margin="0,0,0,10"
+                            IsOpen="{Binding IsAlertOpen, Mode=TwoWay}"
+                            Title="{Binding AlertTitle}"
+                            Message="{Binding AlertMessage}">
+                <sui:SUIInfoBar.Style>
+                    <Style TargetType="sui:SUIInfoBar" BasedOn="{StaticResource SUI.InfoBar.Compact}">
+                        <Setter Property="Severity" Value="Info"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AlertSeverity}" Value="Warning">
+                                <Setter Property="Severity" Value="Warning"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding AlertSeverity}" Value="Error">
+                                <Setter Property="Severity" Value="Error"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding AlertSeverity}" Value="Success">
+                                <Setter Property="Severity" Value="Success"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </sui:SUIInfoBar.Style>
+            </sui:SUIInfoBar>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="285" MinWidth="270"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*" MinWidth="420"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="385" MinWidth="360"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左栏：串口配置与接收设置 -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <Border Style="{StaticResource SUI.Border.Card}">
+                            <StackPanel>
+                                <TextBlock Text="串口配置" Style="{StaticResource CardTitle}"/>
+                                <StackPanel IsEnabled="{Binding CanConfigure}">
+                                    <TextBlock Text="串口端口" Style="{StaticResource FieldLabel}"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right"
+                                                Content="刷新"
+                                                Command="{Binding RefreshCommand}"
+                                                Margin="8,0,0,0"/>
+                                        <ComboBox ItemsSource="{Binding Ports}"
+                                                  DisplayMemberPath="DisplayName"
+                                                  SelectedValuePath="PortName"
+                                                  SelectedValue="{Binding Port}"
+                                                  AutomationProperties.Name="串口端口"/>
+                                    </DockPanel>
+
+                                    <TextBlock Text="波特率 · 支持自定义" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox IsEditable="True"
+                                              ItemsSource="{Binding BaudRates}"
+                                              Text="{Binding BaudRate, UpdateSourceTrigger=PropertyChanged}"
+                                              AutomationProperties.Name="波特率"/>
+
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="数据位" Style="{StaticResource FieldLabel}"/>
+                                            <ComboBox ItemsSource="{Binding DataBitsOptions}"
+                                                      SelectedItem="{Binding DataBits}"
+                                                      AutomationProperties.Name="数据位"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="停止位" Style="{StaticResource FieldLabel}"/>
+                                            <ComboBox ItemsSource="{Binding StopBitsOptions}"
+                                                      SelectedItem="{Binding StopBits}"
+                                                      AutomationProperties.Name="停止位"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="校验" Style="{StaticResource FieldLabel}"/>
+                                            <ComboBox ItemsSource="{Binding Parities}"
+                                                      SelectedItem="{Binding Parity}"
+                                                      AutomationProperties.Name="校验"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="流控" Style="{StaticResource FieldLabel}"/>
+                                            <ComboBox ItemsSource="{Binding Handshakes}"
+                                                      SelectedItem="{Binding Handshake}"
+                                                      AutomationProperties.Name="流控"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+
+                                    <UniformGrid Columns="2" Margin="0,10,0,0">
+                                        <CheckBox Content="DTR" IsChecked="{Binding Dtr}"/>
+                                        <CheckBox Content="RTS" IsChecked="{Binding Rts}" IsEnabled="{Binding CanSetRts}"/>
+                                    </UniformGrid>
+                                </StackPanel>
+
+                                <Button Content="{Binding ConnectionAction}"
+                                        Command="{Binding ConnectCommand}"
+                                        Style="{StaticResource SUI.Button.Primary}"
+                                        Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource SUI.Border.Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="接收设置" Style="{StaticResource CardTitle}"/>
+                                <UniformGrid Columns="2" Rows="2">
+                                    <CheckBox Content="HEX 显示" IsChecked="{Binding HexDisplay}" Margin="0,0,0,10"/>
+                                    <CheckBox Content="显示时间戳" IsChecked="{Binding ShowTimestamp}" Margin="0,0,0,10"/>
+                                    <CheckBox Content="自动换行" IsChecked="{Binding Wrap}" Margin="0,0,0,6"/>
+                                    <CheckBox x:Name="StreamingSwitch"
+                                              Content="实时接收"
+                                              Style="{StaticResource SUI.Switch}"
+                                              ToolTip="关闭后停止读取驱动缓存；暂停显示请使用监视器中的暂停按钮"
+                                              IsChecked="{Binding Streaming}"
+                                              Margin="0,0,0,6"/>
+                                </UniformGrid>
+
+                                <UniformGrid Columns="2">
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="文本编码" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding TextEncodingOptions}"
+                                                  SelectedItem="{Binding TextEncoding}"
+                                                  AutomationProperties.Name="文本编码"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="分包方式" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding PacketModeOptions}"
+                                                  SelectedItem="{Binding PacketMode}"
+                                                  AutomationProperties.Name="分包方式"/>
+                                    </StackPanel>
+                                </UniformGrid>
+
+                                <DockPanel Margin="0,8,0,0" IsEnabled="{Binding IsIdleTimeoutMode}">
+                                    <TextBlock DockPanel.Dock="Right"
+                                               Text="ms"
+                                               VerticalAlignment="Center"
+                                               Margin="6,0,0,0"
+                                               Style="{StaticResource SUI.Text.Caption}"/>
+                                    <TextBlock DockPanel.Dock="Left"
+                                               Text="分包超时"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0"
+                                               Style="{StaticResource SUI.Text.Caption}"/>
+                                    <sui:SUINumberBox x:Name="IdleTimeoutBox"
+                                                      Value="{Binding IdleTimeoutMs, Mode=TwoWay}"
+                                                      Minimum="5" Maximum="5000" Step="5"
+                                                      DecimalPlaces="0" ShowButtons="True"
+                                                      AutomationProperties.Name="分包超时毫秒"/>
+                                </DockPanel>
+
+                                <TextBlock Text="仅保留最近 10,000 帧；清屏不清零累计计数。"
+                                           Margin="0,10,0,0"
+                                           Style="{StaticResource SUI.Text.Caption}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <GridSplitter Grid.Column="1" Width="12" HorizontalAlignment="Stretch" Style="{StaticResource CustomGridSplitterStyle}"/>
+
+                <!-- 中栏：接收监视器与单次/定时发送 -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="7*" MinHeight="180"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="3*" MinHeight="235"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource SUI.Border.Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Margin="0,0,0,8">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton Content="全部"
+                                                 GroupName="DirectionFilter"
+                                                 Style="{StaticResource SUI.RadioButton.Pill.Compact}"
+                                                 IsChecked="{Binding DirectionFilter, Converter={x:Static conv:EqualityConverter.Instance}, ConverterParameter=全部}"
+                                                 Margin="0,0,4,0"/>
+                                    <RadioButton Content="RX"
+                                                 GroupName="DirectionFilter"
+                                                 Style="{StaticResource SUI.RadioButton.Pill.Compact}"
+                                                 IsChecked="{Binding DirectionFilter, Converter={x:Static conv:EqualityConverter.Instance}, ConverterParameter=RX}"
+                                                 Margin="0,0,4,0"/>
+                                    <RadioButton Content="TX"
+                                                 GroupName="DirectionFilter"
+                                                 Style="{StaticResource SUI.RadioButton.Pill.Compact}"
+                                                 IsChecked="{Binding DirectionFilter, Converter={x:Static conv:EqualityConverter.Instance}, ConverterParameter=TX}"/>
+                                </StackPanel>
+                                <TextBlock Text="接收监视器" Style="{StaticResource CardTitle}" Margin="0"/>
+                            </DockPanel>
+
+                            <Grid Grid.Row="1" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="SearchBox"
+                                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                                         sui:TextBoxAssist.PlaceholderText="搜索原始 HEX 或解码文本（Ctrl+F）"
+                                         AutomationProperties.Name="搜索帧"
+                                         ToolTip="搜索原始 HEX 或文本；Ctrl+F"/>
+                                <Button Grid.Column="1" Content="{Binding PauseAction}" Command="{Binding PauseCommand}" Margin="8,0,0,0"/>
+                                <Button Grid.Column="2" Content="清屏" Command="{Binding ClearCommand}" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Content="导出" Command="{Binding ExportCommand}" Margin="8,0,0,0"/>
+                            </Grid>
+
+                            <ListBox x:Name="TrafficList"
+                                     Grid.Row="2"
+                                     ItemsSource="{Binding TrafficView}"
+                                     SelectedItem="{Binding SelectedFrame}"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling"
+                                     ScrollViewer.CanContentScroll="True"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     AutomationProperties.Name="接收日志">
+                                <ListBox.Style>
+                                    <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                                        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Wrap}" Value="False">
+                                                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListBox.Style>
+                                <ListBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="复制 HEX" Click="CopyFrame_Click"/>
+                                        <MenuItem Header="加入指令表" Command="{Binding AddFrameCommand}"/>
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="36"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Timestamp, StringFormat=HH:mm:ss.fff}"
+                                                       FontFamily="Consolas"
+                                                       Margin="0,0,10,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource SUI.Brush.TextSecondary}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding DataContext.ShowTimestamp, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Text="{Binding Direction}" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#107C10"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Direction}" Value="TX">
+                                                                <Setter Property="Foreground" Value="#0F6CBD"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="2" FontFamily="Consolas">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="{Binding Hex}"/>
+                                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding DataContext.HexDisplay, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                                <Setter Property="Text" Value="{Binding Text}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding DataContext.Wrap, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                                <Setter Property="TextWrapping" Value="NoWrap"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock Grid.Row="2"
+                                       Text="暂无数据 · 请打开串口接收，或调整搜索条件"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource SUI.Text.Caption}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Items.Count, ElementName=TrafficList}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <TextBlock Grid.Row="3"
+                                       Text="{Binding TrafficSummary}"
+                                       Margin="0,8,0,0"
+                                       Style="{StaticResource SUI.Text.Caption}"/>
+                        </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Row="1" Height="12" Style="{StaticResource SUI.GridSplitter.Horizontal}"/>
+
+                    <Border Grid.Row="2" Style="{StaticResource SUI.Border.Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="单次发送" Style="{StaticResource CardTitle}"/>
+
+                            <TextBox x:Name="SendBox"
+                                     Grid.Row="1"
+                                     Text="{Binding SendText, UpdateSourceTrigger=PropertyChanged}"
+                                     sui:TextBoxAssist.PlaceholderText="输入 HEX 字节（如 01 03 00 00 00 02）或文本；Ctrl+Enter 发送"
+                                     AcceptsReturn="True"
+                                     VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto"
+                                     FontFamily="Consolas"
+                                     AutomationProperties.Name="发送内容"
+                                     ToolTip="Ctrl+Enter 发送；Enter 换行"/>
+
+                            <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                <Button Content="发送"
+                                        DockPanel.Dock="Right"
+                                        Command="{Binding SendCommand}"
+                                        Style="{StaticResource SUI.Button.Primary}"
+                                        Margin="8,0,0,0"/>
+                                <ComboBox DockPanel.Dock="Left"
+                                          Width="82"
+                                          ItemsSource="{Binding SendModes}"
+                                          SelectedItem="{Binding SendMode}"
+                                          AutomationProperties.Name="发送模式"/>
+                                <ComboBox DockPanel.Dock="Left"
+                                          Width="90"
+                                          Margin="8,0,0,0"
+                                          ItemsSource="{Binding Endings}"
+                                          SelectedItem="{Binding Ending}"
+                                          AutomationProperties.Name="行尾"/>
+                                <TextBlock Text="{Binding InputError}"
+                                           Foreground="{StaticResource SUI.Brush.Danger}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,0,0"/>
+                            </DockPanel>
+
+                            <WrapPanel Grid.Row="3" Margin="0,8,0,0" VerticalAlignment="Center">
+                                <CheckBox x:Name="PeriodicSwitch"
+                                          Content="定时发送"
+                                          Style="{StaticResource SUI.Switch}"
+                                          IsChecked="{Binding PeriodicEnabled}"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,10,2"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,2">
+                                    <TextBlock Text="间隔" VerticalAlignment="Center" Margin="0,0,4,0" Style="{StaticResource SUI.Text.Caption}"/>
+                                    <sui:SUINumberBox x:Name="PeriodicIntervalBox"
+                                                      Width="112"
+                                                      Value="{Binding PeriodicIntervalMs, Mode=TwoWay}"
+                                                      Minimum="10" Maximum="600000" Step="100"
+                                                      DecimalPlaces="0" ShowButtons="True"
+                                                      AutomationProperties.Name="定时发送间隔毫秒"/>
+                                    <TextBlock Text="ms" VerticalAlignment="Center" Margin="4,0,0,0" Style="{StaticResource SUI.Text.Caption}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,2">
+                                    <TextBlock Text="次数" VerticalAlignment="Center" Margin="0,0,4,0" Style="{StaticResource SUI.Text.Caption}"/>
+                                    <sui:SUINumberBox x:Name="PeriodicCountBox"
+                                                      Width="96"
+                                                      Value="{Binding PeriodicTargetCount, Mode=TwoWay}"
+                                                      Minimum="0" Maximum="1000000" Step="1"
+                                                      DecimalPlaces="0" ShowButtons="True"
+                                                      AutomationProperties.Name="定时发送次数"/>
+                                    <TextBlock Text="次(0=∞)" VerticalAlignment="Center" Margin="4,0,0,0" Style="{StaticResource SUI.Text.Caption}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding PeriodicProgressText}"
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource SUI.Text.Caption}"/>
+                            </WrapPanel>
+
+                            <TextBlock Grid.Row="4"
+                                       Text="{Binding Preview}"
+                                       Margin="0,6,0,0"
+                                       TextTrimming="CharacterEllipsis"
+                                       Style="{StaticResource SUI.Text.Caption}"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <GridSplitter Grid.Column="3" Width="12" HorizontalAlignment="Stretch" Style="{StaticResource CustomGridSplitterStyle}"/>
+
+                <!-- 右栏：多条发送与帧详情 -->
+                <Border Grid.Column="4" Style="{StaticResource SUI.Border.Card}">
+                    <TabControl x:Name="CommandTabs" TabStripPlacement="Top">
+                        <TabItem Header="多条发送">
+                            <Grid Margin="0,12,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DataGrid x:Name="CommandGrid"
+                                          Style="{StaticResource SUI.DataGrid.Compact}"
+                                          ItemsSource="{Binding Commands}"
+                                          SelectedItem="{Binding SelectedCommand}"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          EnableRowVirtualization="True"
+                                          EnableColumnVirtualization="True"
+                                          AutomationProperties.Name="指令表">
+                                    <DataGrid.Columns>
+                                        <DataGridCheckBoxColumn Header="启用"
+                                                                Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}"
+                                                                Width="40"
+                                                                ElementStyle="{StaticResource SUI.DataGrid.CheckBox}"
+                                                                EditingElementStyle="{StaticResource SUI.DataGrid.CheckBox}"/>
+                                        <DataGridTextColumn Header="名称"
+                                                            Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                            Width="64"
+                                                            EditingElementStyle="{StaticResource SUI.DataGrid.TextBox}"/>
+                                        <DataGridTemplateColumn Header="模式" Width="54">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Mode}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="4,0"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                            <DataGridTemplateColumn.CellEditingTemplate>
+                                                <DataTemplate>
+                                                    <ComboBox Style="{StaticResource SUI.DataGrid.ComboBox}"
+                                                              ItemsSource="{Binding DataContext.SendModes, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                              SelectedItem="{Binding Mode, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellEditingTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="内容"
+                                                            Binding="{Binding Data, UpdateSourceTrigger=PropertyChanged}"
+                                                            Width="*" MinWidth="82"
+                                                            EditingElementStyle="{StaticResource SUI.DataGrid.TextBox}"/>
+                                        <DataGridTextColumn Header="延时"
+                                                            Binding="{Binding DelayMs, UpdateSourceTrigger=PropertyChanged}"
+                                                            Width="44"
+                                                            EditingElementStyle="{StaticResource SUI.DataGrid.TextBox}"/>
+                                        <DataGridTemplateColumn Header="操作" Width="40">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="发"
+                                                            Style="{StaticResource SUI.DataGrid.Button.Primary}"
+                                                            Command="{Binding DataContext.SendRowCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                            CommandParameter="{Binding}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <UniformGrid Grid.Row="1" Columns="5" Margin="0,10,0,0">
+                                    <Button Content="新增" Command="{Binding AddCommand}" Style="{StaticResource SUI.Button.Compact}" Margin="0,0,4,0"/>
+                                    <Button Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource SUI.Button.Compact}" Margin="2,0"/>
+                                    <Button Content="复制" Command="{Binding DuplicateCommand}" Style="{StaticResource SUI.Button.Compact}" Margin="2,0"/>
+                                    <Button Content="上移" Command="{Binding MoveUpCommand}" Style="{StaticResource SUI.Button.Compact}" Margin="2,0"/>
+                                    <Button Content="下移" Command="{Binding MoveDownCommand}" Style="{StaticResource SUI.Button.Compact}" Margin="4,0,0,0"/>
+                                </UniformGrid>
+
+                                <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Content="发送所选"
+                                                Command="{Binding SendSelectedCommand}"
+                                                Style="{StaticResource SUI.Button.Primary.Compact}"/>
+                                        <Button Grid.Column="2"
+                                                Content="{Binding BatchRunAction}"
+                                                Command="{Binding RunCommandsCommand}"
+                                                Style="{StaticResource SUI.Button.Compact}"/>
+                                        <CheckBox Grid.Column="3"
+                                                  Content="循环"
+                                                  IsChecked="{Binding BatchLoop}"
+                                                  Margin="8,0,0,0"
+                                                  VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <UniformGrid Columns="2" Margin="0,6,0,0">
+                                        <Button Content="导入指令" Command="{Binding ImportCommandsCommand}" Style="{StaticResource SUI.Button.Compact}" Margin="0,0,4,0"/>
+                                        <Button Content="导出指令" Command="{Binding ExportCommandsCommand}" Style="{StaticResource SUI.Button.Compact}" Margin="4,0,0,0"/>
+                                    </UniformGrid>
+                                    <TextBlock Text="表格支持行内编辑、延时(ms)与顺序/循环发送。"
+                                               Margin="0,6,0,0"
+                                               Style="{StaticResource SUI.Text.Caption}"/>
+                                </StackPanel>
+                            </Grid>
+                        </TabItem>
+
+                        <TabItem Header="帧详情">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <Button DockPanel.Dock="Right"
+                                                Content="复制 HEX"
+                                                Command="{Binding CopySelectedFrameHexCommand}"
+                                                Style="{StaticResource SUI.Button.Compact}"/>
+                                        <TextBlock Text="原始帧结构" Style="{StaticResource CardTitle}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+
+                                    <WrapPanel Margin="0,0,0,8" VerticalAlignment="Center">
+                                        <sui:SUIBadge Content="{Binding SelectedFrameDirection}" Shape="Pill" Variant="Info" Margin="0,0,8,0"/>
+                                        <sui:SUIBadge Content="{Binding SelectedFrameByteCount}" Shape="Pill" Variant="Neutral" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding SelectedFrameTimestamp}" VerticalAlignment="Center" Style="{StaticResource SUI.Text.Caption}"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="原始 HEX" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Text="{Binding SelectedFrameHex, Mode=OneWay}"
+                                             IsReadOnly="True"
+                                             TextWrapping="Wrap"
+                                             FontFamily="Consolas"
+                                             MinHeight="64"
+                                             MaxHeight="140"
+                                             VerticalScrollBarVisibility="Auto"/>
+
+                                    <TextBlock Text="按当前编码解码" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Text="{Binding SelectedFrameDecodedText, Mode=OneWay}"
+                                             IsReadOnly="True"
+                                             TextWrapping="Wrap"
+                                             FontFamily="Consolas"
+                                             MinHeight="64"
+                                             MaxHeight="140"
+                                             VerticalScrollBarVisibility="Auto"/>
+
+                                    <TextBlock Text="字段树" Style="{StaticResource FieldLabel}"/>
+                                    <TreeView>
+                                        <TreeViewItem Header="选中帧 · 只读" IsExpanded="True">
+                                            <TreeViewItem Header="{Binding SelectedFrameDirection}"/>
+                                            <TreeViewItem Header="{Binding SelectedFrameByteCount}"/>
+                                            <TreeViewItem Header="{Binding SelectedFrameTimestamp}"/>
+                                        </TreeViewItem>
+                                    </TreeView>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                    </TabControl>
+                </Border>
+            </Grid>
+
+            <!-- 底部状态栏 -->
+            <Grid Grid.Row="2" Margin="0,8,0,0" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <sui:SUIBadge x:Name="ConnectionBadge"
+                              Content="{Binding ConnectionBadgeText}"
+                              Shape="Pill"
+                              Margin="0,0,10,0"
+                              VerticalAlignment="Center">
+                    <sui:SUIBadge.Style>
+                        <Style TargetType="sui:SUIBadge">
+                            <Setter Property="Variant" Value="Neutral"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ConnectionState}" Value="{x:Static models:ConnectionStatusKind.Connected}">
+                                    <Setter Property="Variant" Value="Success"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ConnectionState}" Value="{x:Static models:ConnectionStatusKind.Faulted}">
+                                    <Setter Property="Variant" Value="Danger"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </sui:SUIBadge.Style>
+                </sui:SUIBadge>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Status}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Status}"/>
+
+                <TextBlock Grid.Column="2"
+                           Text="{Binding Counters}"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"/>
+
+                <Button x:Name="ResetCountersButton"
+                        Grid.Column="3"
+                        Content="清零计数"
+                        Command="{Binding ResetCountersCommand}"
+                        Style="{StaticResource SUI.Button.Compact}"
+                        Margin="10,0,0,0"/>
+            </Grid>
+        </Grid>
+    </Grid>
 </Window>

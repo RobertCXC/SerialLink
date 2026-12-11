@@ -1,0 +1,10 @@
+[
+  {
+    "Enabled": true,
+    "Name": "\u6D4B\u8BD5\u6307\u4EE4",
+    "Mode": "HEX",
+    "Data": "01 03 00 00 00 02",
+    "Ending": "\u65E0",
+    "DelayMs": 100
+  }
+]

@@ -1,0 +1,94 @@
+name: Release Windows x64 Single-File
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional version tag (e.g. v1.0.2)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          $rawTag = if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.tag }}") {
+              "${{ inputs.tag }}"
+          } elseif ("${{ github.ref_type }}" -eq "tag") {
+              "${{ github.ref_name }}"
+          } else {
+              "v0.0.0-dev"
+          }
+          $semver = $rawTag.TrimStart('v', 'V')
+          $cleanVer = ($semver -replace '[^0-9.].*$', '').TrimEnd('.')
+          if ([string]::IsNullOrWhiteSpace($cleanVer)) { $cleanVer = "1.0.0" }
+          "tag=$rawTag" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8NoBOM
+          "semver=$semver" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8NoBOM
+          "assembly_ver=$cleanVer" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8NoBOM
+
+      - name: Restore solution (locked mode)
+        run: dotnet restore SerialLink.sln --locked-mode
+
+      - name: Run unit tests
+        run: dotnet test SerialLink.sln -c Release --no-restore
+
+      - name: Publish Windows x64 single-file (framework-dependent)
+        shell: pwsh
+        run: |
+          dotnet publish src/SerialLink.App/SerialLink.App.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained false `
+            --no-restore `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -p:Version=${{ steps.version.outputs.semver }} `
+            -p:AssemblyVersion=${{ steps.version.outputs.assembly_ver }} `
+            -p:FileVersion=${{ steps.version.outputs.assembly_ver }} `
+            -o publish/win-x64
+
+          $exe = Join-Path "publish/win-x64" "SerialLink.App.exe"
+          if (-not (Test-Path $exe)) { throw "Published executable not found: $exe" }
+          Copy-Item $exe "publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe"
+          Move-Item $exe "publish/SerialLink-win-x64.exe"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SerialLink-${{ steps.version.outputs.tag }}-win-x64
+          path: |
+            publish/SerialLink-win-x64.exe
+            publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" `
+            "publish/SerialLink-win-x64.exe" `
+            "publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe" `
+            --title "SerialLink ${{ steps.version.outputs.tag }}" `
+            --generate-notes

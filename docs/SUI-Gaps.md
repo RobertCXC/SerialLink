@@ -1,25 +1,24 @@
-# SUI 缺口与问题状态 · 官方 NuGet 0.0.7
+# SUI 缺口与问题状态 · 官方 NuGet 0.9.0
 
-2026-10-18。以官方包的真实宿主回归为准；[总报告](SUI-Validation-Report.md)。
+2026-12-11。以 SUI `0.9.0` 真实宿主回归及 `ThemeProbe` 实测为准；[总报告](SUI-Validation-Report.md)。
 
-## SUI-GAP-002：Tab 内容默认居中——已解决
+## 已解决 / 已验证项
 
-0.0.4/0.0.6 中，选中内容宿主最终为 Center，业务 Grid 和 DataGrid 虽为 Stretch 仍无法填充。历史约 111 DIP 的表格，在正常可用空间下应约 534 DIP。
+- **SUI-GAP-002：Tab 内容默认居中——已解决并持续通过**：0.0.7 修复后在 0.9.0 下继续通过全部默认填充、切页、显式 `Center` 保留与清除恢复断言。
+- **SUI-GAP-003 / 0.9.0 卡片与反馈组件**：宿主的表单卡片、横幅提示、轻提示、状态徽标、数值步进、开关、占位提示和模态弹窗已直接由 SUI 0.9.0 提供的 `SUI.Border.Card`、`SUIInfoBar`、`SUIToastHost`、`SUIBadge`、`SUINumberBox`、`SUI.Switch`、`TextBoxAssist.PlaceholderText`、`SUIDialog` 覆盖，不再需要宿主手写基础卡片与排版样式。
 
-0.0.7 官方包已通过独立缓存下载验证：无宿主本地对齐属性时默认填充，三页切换、窗口缩放、显式 Center 和清除 Center 后恢复默认全部通过。当前宿主不需要旧 Stretch 适配。
+## 仍存在的能力边界与使用注意事项
 
-证据：[结果 JSON](screenshots/0.0.7/validation-results.json)、[默认布局](screenshots/0.0.7/07-tab-default-layout.png)。原始问题和旧适配代码见 [0.0.6 历史清单](history/0.0.6/SUI-Gaps.md)，不能再作为当前未解决问题。
+### SUI-GAP-001：运行时应用层主题资源覆盖——仍为能力边界
+- **0.9.0 实测**：通过 `ThemeProbe` 对 `SUI 0.9.0` 执行加载前/加载后两种 `Application.Resources["SUI.Brush.Surface"] = #FF242832` 覆盖，`DataGrid.Background` 仍保持 `#FFFFFFFF`，`IsFrozen` 为 `true`，与组件字典画刷为同一冻结实例。
+- **结论**：若希望消费端在不修改 SUI 源码的情况下实现深色主题或运行时换肤，仍需库侧提供独立主题字典入口与动态画刷绑定；在固定浅色基线下不影响日常使用。
 
-## SUI-GAP-001：运行时主题资源覆盖——仍为能力边界
+### SUI-NOTE-001：DataGrid 窄列内嵌 `ComboBox` 与样式匹配约定
+- `SUI.DataGrid.TextBox` 的 `TargetType` 为 `TextBox`，只能赋值给 `DataGridTextColumn.EditingElementStyle`，不能赋值给 `ElementStyle`（WPF 展示态为 `TextBlock`）。
+- `SUI.DataGrid.ComboBox` 内边距偏宽，在 50~60 DIP 窄列中直接放进 `CellTemplate` 会截断短文本（如 `HEX`）；放在 `CellEditingTemplate` 配合普通 `TextBlock` 展示态即可兼顾紧凑展示与完整下拉体验。
 
-0.0.7 再次实测：Application.Resources 的 Surface 替换为 #FF242832，现有 DataGrid.Background 仍为 #FFFFFFFF，画刷对象未改变。
+### SUI-GAP-004：可搜索友好名称串口选择器
+- SUI 0.9.0 暂无内置“带输入筛选的可搜索 ComboBox”；宿主当前通过 SetupAPI 解析友好名称配合原生 `ComboBox` 展示，后续如有大量设备筛选需求可再向 SUI 提报通用 `SearchableComboBox` 需求。
 
-已核对的 0.0.6 手册明确未承诺运行时明暗切换 API；本轮没有将不支持的方式视为已有功能故障。它仍不能满足设计书深色工作台目标，但不是 Tab 修复的回归。
-
-[本轮证据](screenshots/0.0.7/06-theme-probe.png) · [此前独立原因分析](Theme-Resource-Analysis.md)。后者的字典作用域、静态引用、冻结独立实验对应 0.0.6，不冒充 0.0.7 的完整机制复测。
-
-## 其他项目
-
-SUICard 通用内容容器、可搜索友好名称选择器属于之前登记的需求/候选能力，本轮没有新增完整 API 验收，不能推定已补齐或出现新缺陷。配置持久化、定时发送、导入导出属于宿主待办。
-
-键盘、DataGrid 全编辑路径、Popup、焦点/悬停/禁用组合、多 DPI 和持续性能仍需补测。本轮只说明所覆盖的 33 条断言通过，不宣称 SUI 已无其他问题。
+## 待补测范围
+- 多 DPI 动态跨屏迁移、全键盘焦点遍历（Tab/Shift+Tab/Escape）、弹出浮层与禁用/悬停组合矩阵、以及高波特率长时间真实硬件压测。

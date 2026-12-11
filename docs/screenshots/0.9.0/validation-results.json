@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-11T20:48:04.7549572+08:00",
+  "framework": ".NET 10.0.13",
+  "suiVersion": "0.9.0.0",
+  "results": [
+    {
+      "name": "完整配置传入串口服务",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "真实模式启动无模拟日志",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "新配置不预置发送内容和示例指令",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "配置与指令表跨实例恢复",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "空串口拒绝且保持断开",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "NuGet 程序集加载",
+      "pass": true,
+      "detail": "C:\\Users\\cxc\\Documents\\GitHub\\SerialLink\\src\\SerialLink.App\\bin\\Release\\net10.0-windows\\SUI.dll"
+    },
+    {
+      "name": "SUI 0.9.0 PlaceholderText 挂载",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "状态栏未连接 SUIBadge 为 Neutral",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "状态栏清零按钮未溢出裁切",
+      "pass": true,
+      "detail": {
+        "Bottom": 852.6666666666666,
+        "ActualHeight": 862.6666666666666
+      }
+    },
+    {
+      "name": "DataGrid 默认布局",
+      "observation": {
+        "VerticalAlignment": 3,
+        "ActualHeight": 580.6666666666666
+      }
+    },
+    {
+      "name": "未连接时发送禁用",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "非法波特率拒绝连接并展示 SUIInfoBar",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "连接后锁定配置并启用发送",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "HEX 非法字符定位及发送禁用",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "HEX 奇数位拒绝",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "空白 HEX 与行尾保持正确字节",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "UTF-8 文本发送",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "发送所选指令不覆盖单次发送框",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "定时发送按目标次数完成并停止",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "方向 Pill 过滤仅显示 TX",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "过滤不改变原始集合及计数",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "暂停只缓存显示并继续计数",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "继续展示暂存帧",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "清屏保留计数",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "长文本场景",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "长文本换行禁用水平滚动条",
+      "pass": true,
+      "detail": {
+        "ExtentWidth": 720,
+        "ViewportWidth": 728.6666666666666
+      }
+    },
+    {
+      "name": "空状态可继续操作",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "一万帧加载",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "SUI ListBox 实际虚拟化",
+      "pass": true,
+      "detail": {
+        "realized": 12,
+        "loadMs": 229
+      }
+    },
+    {
+      "name": "滚动到底部后仍虚拟化",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "复制指令保持数据",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "指令顺序调整",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "删除后选中项有效",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "指令表 JSON 导出与导入恢复",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "流控接管 RTS",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "视图导出文件",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "故障禁用发送保留日志并显示 Danger 徽标",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "最小窗口主日志仍可见",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Tab 默认填充无需宿主适配",
+      "pass": true,
+      "detail": {
+        "ActualHeight": 580.6666666666666,
+        "VerticalAlignment": 3
+      }
+    },
+    {
+      "name": "Tab 无宿主对齐本地值",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Tab 1 切页后默认填充",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Tab 2 切页后默认填充",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "显式 Center 仍可生效",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "清除显式对齐后恢复库默认填充",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "最小窗口 Tab 默认仍填充",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "最小窗口右栏未溢出",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "1600×900 日志与指令表可见且未溢出",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "1366×768 日志与指令表可见且未溢出",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

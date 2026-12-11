@@ -1,0 +1,31 @@
+{
+  "Port": "COM1",
+  "BaudRate": "38400",
+  "DataBits": "8",
+  "StopBits": "1",
+  "Parity": "None",
+  "Handshake": "None",
+  "Dtr": false,
+  "Rts": false,
+  "HexDisplay": true,
+  "ShowTimestamp": true,
+  "Wrap": true,
+  "SendText": "\u914D\u7F6E\u6062\u590D",
+  "SendMode": "\u6587\u672C",
+  "Ending": "CRLF",
+  "Commands": [
+    {
+      "Enabled": false,
+      "Name": "\u6301\u4E45\u5316\u6D4B\u8BD5",
+      "Mode": "HEX",
+      "Data": "CA FE",
+      "Ending": "\u65E0",
+      "DelayMs": 250
+    }
+  ],
+  "TextEncoding": "GBK",
+  "PacketMode": "\u7A7A\u95F2\u8D85\u65F6",
+  "IdleTimeoutMs": 35,
+  "PeriodicIntervalMs": 1000,
+  "PeriodicTargetCount": 0
+}
