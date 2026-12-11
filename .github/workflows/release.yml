@@ -70,16 +70,13 @@ jobs:
 
           $exe = Join-Path "publish/win-x64" "SerialLink.App.exe"
           if (-not (Test-Path $exe)) { throw "Published executable not found: $exe" }
-          Copy-Item $exe "publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe"
-          Move-Item $exe "publish/SerialLink-win-x64.exe"
+          Move-Item $exe "publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: SerialLink-${{ steps.version.outputs.tag }}-win-x64
-          path: |
-            publish/SerialLink-win-x64.exe
-            publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe
+          path: publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -88,7 +85,6 @@ jobs:
         shell: pwsh
         run: |
           gh release create "${{ steps.version.outputs.tag }}" `
-            "publish/SerialLink-win-x64.exe" `
             "publish/SerialLink-${{ steps.version.outputs.tag }}-win-x64.exe" `
             --title "SerialLink ${{ steps.version.outputs.tag }}" `
             --generate-notes

@@ -4,7 +4,7 @@ SerialLink 是一款轻量、简洁、即开即用的 Windows 桌面串口调试
 
 ## 下载与运行
 
-1. 前往本仓库的 [Releases 页面](https://github.com/RobertCXC/SerialLink/releases) 下载最新版本的 Windows 64 位单文件程序（`SerialLink-win-x64.exe`）。
+1. 前往本仓库的 [Releases 页面](https://github.com/RobertCXC/SerialLink/releases) 下载最新版本的 Windows 64 位单文件程序（`SerialLink-<版本号>-win-x64.exe`）。
 2. 运行环境要求：Windows 10 / 11（64 位），系统需已安装 **.NET 10 Desktop Runtime (x64)**。
    - 若双击运行时提示缺少运行环境，可按提示从微软官网下载安装 `.NET Desktop Runtime 10.0 (x64)`，安装后即可直接运行，无需解压或额外配置文件。
 
